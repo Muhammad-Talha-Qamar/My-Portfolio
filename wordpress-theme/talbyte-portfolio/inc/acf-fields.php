@@ -51,6 +51,8 @@ function talbyte_register_acf() {
 				array( 'key' => 'field_github_label', 'label' => 'GitHub label', 'name' => 'github_label', 'type' => 'text', 'default_value' => $d['github_label'] ),
 				array( 'key' => 'field_linkedin_url', 'label' => 'LinkedIn URL', 'name' => 'linkedin_url', 'type' => 'url', 'default_value' => $d['linkedin_url'] ),
 				array( 'key' => 'field_linkedin_label', 'label' => 'LinkedIn label', 'name' => 'linkedin_label', 'type' => 'text', 'default_value' => $d['linkedin_label'] ),
+				array( 'key' => 'field_gravatar_url', 'label' => 'Gravatar URL', 'name' => 'gravatar_url', 'type' => 'url', 'default_value' => $d['gravatar_url'] ),
+				array( 'key' => 'field_gravatar_label', 'label' => 'Gravatar label', 'name' => 'gravatar_label', 'type' => 'text', 'default_value' => $d['gravatar_label'] ),
 				array( 'key' => 'field_bg_video', 'label' => 'Background video', 'name' => 'bg_video', 'type' => 'file', 'return_format' => 'url', 'mime_types' => 'mp4,webm' ),
 			),
 			'location' => array(

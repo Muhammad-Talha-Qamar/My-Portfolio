@@ -78,6 +78,8 @@ function talbyte_seed_content() {
 			'github_label',
 			'linkedin_url',
 			'linkedin_label',
+			'gravatar_url',
+			'gravatar_label',
 			'hero_badge',
 			'hero_title',
 			'hero_highlight',

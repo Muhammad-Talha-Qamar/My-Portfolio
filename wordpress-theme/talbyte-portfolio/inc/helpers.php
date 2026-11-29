@@ -52,6 +52,7 @@ function talbyte_icon( $name ) {
 	$icons = array(
 		'github'    => '<svg class="tb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.71.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85.004 1.71.12 2.51.35 1.9-1.32 2.74-1.05 2.74-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>',
 		'linkedin'  => '<svg class="tb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S.02 4.88.02 3.5 1.14 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8.5h4.56V23H.22V8.5zM8.34 8.5h4.37v1.98h.06c.61-1.16 2.1-2.38 4.32-2.38 4.62 0 5.47 3.04 5.47 7V23h-4.56v-6.7c0-1.6-.03-3.66-2.23-3.66-2.23 0-2.57 1.74-2.57 3.54V23H8.34V8.5z"/></svg>',
+		'gravatar'  => '<svg class="tb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 1.8a8.2 8.2 0 1 1 0 16.4 8.2 8.2 0 0 1 0-16.4zm0 2.4a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 0 0 0-11.6zm0 2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6z"/></svg>',
 		'envelope'  => '<svg class="tb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5L4 8V6l8 5 8-5v2z"/></svg>',
 		'mail-send' => '<svg class="tb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>',
 		'code'      => '<svg class="tb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.7 15.9 4.8 12l3.9-3.9L7.3 6.7 1.9 12l5.4 5.3 1.4-1.4zm6.6 0 1.4 1.4 5.4-5.3-5.4-5.3-1.4 1.4 3.9 3.9-3.9 3.9zM14.6 4.1l-1.2.4-4 15.2 1.2.3 4-15.9z"/></svg>',
@@ -170,6 +171,8 @@ function talbyte_defaults() {
 		'github_label'    => 'Muhammad-Talha-Qamar',
 		'linkedin_url'    => 'https://www.linkedin.com/in/m-talha-qamar-96765b435/',
 		'linkedin_label'  => 'Talha Qamar',
+		'gravatar_url'    => 'https://gravatar.com/cheerfulee407b233a',
+		'gravatar_label'  => 'Gravatar',
 		'logo_fallback'   => 'images/tq-mark.png',
 		'bg_video'        => '',
 
@@ -202,7 +205,7 @@ function talbyte_defaults() {
 			array( 'label' => 'Role', 'value' => 'Full Stack Developer' ),
 			array( 'label' => 'Focus', 'value' => 'Web & Interfaces' ),
 			array( 'label' => 'Main stack', 'value' => 'HTML · CSS · JS · WP' ),
-			array( 'label' => 'Profiles', 'value' => 'GitHub · LinkedIn' ),
+			array( 'label' => 'Profiles', 'value' => 'GitHub · LinkedIn · Gravatar' ),
 		),
 
 		'projects_title'  => 'THE BUILD LOG',

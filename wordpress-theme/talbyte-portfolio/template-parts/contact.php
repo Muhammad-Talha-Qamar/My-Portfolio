@@ -14,6 +14,7 @@ $aside          = talbyte_option( 'contact_aside', $d['contact_aside'] );
 $email          = talbyte_option( 'email', $d['email'] );
 $github_url     = talbyte_option( 'github_url', $d['github_url'] );
 $linkedin_url   = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
+$gravatar_url   = talbyte_option( 'gravatar_url', $d['gravatar_url'] );
 $name_label     = talbyte_option( 'form_name_label', $d['form_name_label'] );
 $email_label    = talbyte_option( 'form_email_label', $d['form_email_label'] );
 $message_label  = talbyte_option( 'form_message_label', $d['form_message_label'] );
@@ -38,6 +39,9 @@ $submit         = talbyte_option( 'form_submit', $d['form_submit'] );
               </a>
               <a class="contact__icon-btn" href="<?php echo esc_url( $linkedin_url ); ?>" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn profile">
                 <?php echo talbyte_icon( 'linkedin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+              </a>
+              <a class="contact__icon-btn" href="<?php echo esc_url( $gravatar_url ); ?>" target="_blank" rel="me noreferrer noopener" aria-label="Gravatar profile">
+                <?php echo talbyte_icon( 'gravatar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
               </a>
             </div>
           </div>
@@ -86,6 +90,9 @@ $submit         = talbyte_option( 'form_submit', $d['form_submit'] );
               </a>
               <a class="contact__icon-btn" href="<?php echo esc_url( $linkedin_url ); ?>" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn profile">
                 <?php echo talbyte_icon( 'linkedin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+              </a>
+              <a class="contact__icon-btn" href="<?php echo esc_url( $gravatar_url ); ?>" target="_blank" rel="me noreferrer noopener" aria-label="Gravatar profile">
+                <?php echo talbyte_icon( 'gravatar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
               </a>
             </div>
           </div>

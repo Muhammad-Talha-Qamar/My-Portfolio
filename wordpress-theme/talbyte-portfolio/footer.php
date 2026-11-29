@@ -11,8 +11,9 @@ $d           = talbyte_defaults();
 $brand_first = talbyte_option( 'brand_first', $d['brand_first'] );
 $brand_last  = talbyte_option( 'brand_last', $d['brand_last'] );
 $display     = talbyte_option( 'display_name', $d['display_name'] );
-$github_url  = talbyte_option( 'github_url', $d['github_url'] );
+$github_url   = talbyte_option( 'github_url', $d['github_url'] );
 $linkedin_url = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
+$gravatar_url = talbyte_option( 'gravatar_url', $d['gravatar_url'] );
 ?>
     <footer class="footer site-section">
       <div class="footer__grid">
@@ -24,6 +25,9 @@ $linkedin_url = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
           </a>
           <a href="<?php echo esc_url( $linkedin_url ); ?>" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn">
             <?php echo talbyte_icon( 'linkedin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+          </a>
+          <a href="<?php echo esc_url( $gravatar_url ); ?>" target="_blank" rel="me noreferrer noopener" aria-label="Gravatar">
+            <?php echo talbyte_icon( 'gravatar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
           </a>
         </div>
       </div>
