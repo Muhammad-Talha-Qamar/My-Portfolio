@@ -13,6 +13,11 @@ $groups = talbyte_option( 'skills_groups', null );
 if ( ! is_array( $groups ) || empty( $groups ) ) {
 	$groups = $d['skills_groups'];
 }
+$tagline = (string) talbyte_option( 'skills_tagline', $d['skills_tagline'] );
+$tag_parts = preg_split( '/\s*→\s*/u', $tagline );
+if ( ! is_array( $tag_parts ) || count( $tag_parts ) < 2 ) {
+	$tag_parts = array( 'IDEA', 'BUILD', 'SHIP.' );
+}
 ?>
     <section class="skills site-section" id="skills" aria-label="Tech Arsenal and Skills">
       <div class="skills__container">
@@ -45,7 +50,15 @@ if ( ! is_array( $groups ) || empty( $groups ) ) {
         </div>
 
         <div class="skills__footer" data-fx="stretch" data-fx-out="drop">
-          IDEA <span>→</span> BUILD <span>→</span> SHIP.
+          <?php
+			$last_i = count( $tag_parts ) - 1;
+			foreach ( $tag_parts as $ti => $part ) {
+				echo esc_html( $part );
+				if ( $ti < $last_i ) {
+					echo ' <span>→</span> ';
+				}
+			}
+			?>
         </div>
       </div>
     </section>

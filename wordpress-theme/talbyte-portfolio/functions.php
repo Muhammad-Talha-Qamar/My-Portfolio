@@ -7,11 +7,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TALBYTE_THEME_VERSION', '2.4.5' );
+define( 'TALBYTE_THEME_VERSION', '2.5.0' );
 
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/cpt-project.php';
-require_once get_template_directory() . '/inc/acf-fields.php';
+require_once get_template_directory() . '/inc/meta-box-fields.php';
 require_once get_template_directory() . '/inc/seed.php';
 
 add_action( 'after_setup_theme', 'talbyte_theme_setup' );
@@ -192,7 +192,7 @@ function talbyte_meta_description() {
 }
 
 /**
- * Project meta with ACF or post_meta fallback.
+ * Project meta with Meta Box or post_meta fallback.
  *
  * @param int    $post_id Post ID.
  * @param string $key     Meta key.
@@ -201,9 +201,9 @@ function talbyte_meta_description() {
  */
 function talbyte_project_meta( $post_id, $key, $default = '' ) {
 	$value = talbyte_field( $key, $post_id, null );
-	if ( $value !== null && $value !== '' ) {
+	if ( $value !== null && $value !== false && $value !== '' ) {
 		return $value;
 	}
 	$meta = get_post_meta( $post_id, $key, true );
-	return $meta !== '' ? $meta : $default;
+	return $meta !== '' && $meta !== null ? $meta : $default;
 }

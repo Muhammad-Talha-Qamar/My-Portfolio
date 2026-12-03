@@ -3,28 +3,61 @@
 Public site: https://talbyte.com  
 Admin: https://talbyte.com/wp-admin
 
+## Plugin requirement
+
+Install and activate **[Meta Box](https://wordpress.org/plugins/meta-box/)** or **[Meta Box Lite](https://metabox.io/lite/)** so homepage and project fields appear in the editor.
+
+You can deactivate **Advanced Custom Fields** after Meta Box is active and the Front Page fields look correct (legacy ACF values are migrated once onto the Front Page).
+
+## Reading settings
+
+Settings → Reading must use a **static Front Page** (the theme creates/assigns a **Home** page if needed). All homepage copy lives as Meta Box fields on that page.
+
 ## What to edit where
 
 | Want to change… | Go to… |
 |---|---|
-| Brand name, logo, SEO, email, GitHub/LinkedIn, background video | **Portfolio Settings** |
-| Hero badge, headline, bio, CTA, photo | **Portfolio Settings → Hero** |
-| About section title & cards | **Portfolio Settings → About** |
-| Projects section title / lead | **Portfolio Settings → Projects section** |
-| Skills panels & icons | **Portfolio Settings → Skills** |
-| Contact copy & form labels | **Portfolio Settings → Contact** |
+| SEO, brand, logo, email, socials, intro text | **Pages → Home** (Front Page) → Site & Brand |
+| Hero role, name, subtitle, photo, CTAs, stats | **Pages → Home** → Hero |
+| About tag, headline, slot words, paragraphs, facts | **Pages → Home** → About |
+| Skills title, groups, tagline | **Pages → Home** → Skills |
+| Services title & cards | **Pages → Home** → Services |
+| Projects section title / lead | **Pages → Home** → Projects section |
+| Contact copy & form labels | **Pages → Home** → Contact |
 | Project cards in the carousel | **Projects** (left menu) |
+
+### Skills groups format
+
+Each “Add group” clone is one column:
+
+```
+01|LANGUAGES
+HTML5
+CSS
+JavaScript
+```
+
+### Services format
+
+Each clone:
+
+```
+01|FULL STACK DEVELOPMENT|Modern, responsive and scalable web apps.
+```
+
+### Stats / facts
+
+Use Key/Value rows (Hero stats: key = number, value = label; About facts: key = label, value = text).
 
 ## Projects
 
 1. Open **Projects → Add New**.
-2. Set **title**, **Tag**, **Description**, **Project URL**, **Title highlight words** (comma-separated for gradient), and **Featured Image**.
+2. Set **title**, **Tag**, **Description**, **Project URL**, **Tech pills**, **CTA label**, **Thumbnail alt**, and **Featured Image**.
 3. Use **Order** (menu order) to control carousel order (lower = earlier).
 4. Publish.
 
-## Notes
+## Theme deploys
 
-- Install **Advanced Custom Fields** (free) and activate it so Portfolio Settings fields appear.
-- Theme assets under `assets/images` and `assets/videos` are used as defaults until you upload replacements in Media Library / Portfolio Settings.
-- Contact form destination email comes from **Portfolio Settings → Contact email**.
-- Deploy only updates `wp-content/themes/talbyte-portfolio/` — never wipe the WordPress root.
+GitHub Actions deploys **only** `wordpress-theme/talbyte-portfolio/` into `wp-content/themes/talbyte-portfolio/`. It never wipes the WordPress root or subdomain project folders.
+
+Content edits happen in `/wp-admin` — no git commit needed for copy/media changes.

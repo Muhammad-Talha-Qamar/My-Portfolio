@@ -1,6 +1,6 @@
 <?php
 /**
- * Seed default projects on theme activation.
+ * Seed default projects and migrate homepage content onto the Front Page.
  *
  * @package Talbyte_Portfolio
  */
@@ -8,11 +8,262 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'after_switch_theme', 'talbyte_seed_content' );
+add_action( 'init', 'talbyte_ensure_front_page', 5 );
+add_action( 'init', 'talbyte_migrate_acf_to_metabox', 22 );
+add_action( 'init', 'talbyte_reorder_projects_v2', 19 );
+add_action( 'init', 'talbyte_upgrade_design_v2', 20 );
+add_action( 'init', 'talbyte_upgrade_fullstack_copy', 21 );
+add_action( 'admin_notices', 'talbyte_admin_edit_guide' );
 
 /**
- * Create default project posts once.
+ * Keys stored as homepage Meta Box / Front Page meta.
+ *
+ * @return array<int,string>
+ */
+function talbyte_home_meta_keys() {
+	return array(
+		'seo_title',
+		'seo_description',
+		'brand_first',
+		'brand_last',
+		'display_name',
+		'email',
+		'github_url',
+		'linkedin_url',
+		'gravatar_url',
+		'intro_text',
+		'hero_role',
+		'hero_name_line1',
+		'hero_name_line2',
+		'hero_subtitle',
+		'hero_cta_label',
+		'hero_cta_href',
+		'hero_talk_label',
+		'hero_talk_href',
+		'about_tag',
+		'about_headline',
+		'about_slot_words',
+		'about_para_1',
+		'about_para_1_hl',
+		'about_para_2',
+		'about_para_2_hl',
+		'projects_title',
+		'projects_lead',
+		'projects_lead_highlight',
+		'skills_title',
+		'skills_tagline',
+		'services_title',
+		'contact_title',
+		'contact_lead',
+		'contact_aside',
+		'form_name_label',
+		'form_email_label',
+		'form_message_label',
+		'form_submit',
+	);
+}
+
+/**
+ * Ensure a published Front Page exists for Meta Box homepage fields.
+ *
+ * @return int Front page ID (0 on failure).
+ */
+function talbyte_ensure_front_page() {
+	$front_id = talbyte_front_page_id();
+	if ( $front_id > 0 && get_post_status( $front_id ) ) {
+		return $front_id;
+	}
+
+	$existing = get_posts(
+		array(
+			'name'                   => 'home',
+			'post_type'              => 'page',
+			'post_status'            => array( 'publish', 'draft' ),
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+	if ( ! empty( $existing ) ) {
+		$front_id = (int) $existing[0];
+	} else {
+		$front_id = (int) wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_title'   => 'Home',
+				'post_name'    => 'home',
+				'post_status'  => 'publish',
+				'post_content' => '',
+			),
+			true
+		);
+		if ( is_wp_error( $front_id ) || $front_id <= 0 ) {
+			return 0;
+		}
+	}
+
+	update_option( 'show_on_front', 'page' );
+	update_option( 'page_on_front', $front_id );
+	return $front_id;
+}
+
+/**
+ * Convert defaults / ACF-shaped arrays into Meta Box storage shapes.
+ *
+ * @param string $key   Field key.
+ * @param mixed  $value Raw value.
+ * @return mixed
+ */
+function talbyte_prepare_home_meta_for_storage( $key, $value ) {
+	if ( $key === 'hero_stats' && is_array( $value ) ) {
+		$rows = array();
+		foreach ( $value as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( isset( $row['key'] ) || isset( $row['value'] ) ) {
+				$rows[] = array(
+					'key'   => isset( $row['key'] ) ? (string) $row['key'] : '',
+					'value' => isset( $row['value'] ) ? (string) $row['value'] : '',
+				);
+				continue;
+			}
+			$rows[] = array(
+				'key'   => isset( $row['num'] ) ? (string) $row['num'] : '',
+				'value' => isset( $row['label'] ) ? (string) $row['label'] : '',
+			);
+		}
+		return $rows;
+	}
+
+	if ( $key === 'about_facts' && is_array( $value ) ) {
+		$rows = array();
+		foreach ( $value as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( isset( $row['key'] ) || isset( $row['value'] ) ) {
+				$rows[] = array(
+					'key'   => isset( $row['key'] ) ? (string) $row['key'] : ( isset( $row['label'] ) ? (string) $row['label'] : '' ),
+					'value' => isset( $row['value'] ) ? (string) $row['value'] : '',
+				);
+				continue;
+			}
+			$rows[] = array(
+				'key'   => isset( $row['label'] ) ? (string) $row['label'] : '',
+				'value' => isset( $row['value'] ) ? (string) $row['value'] : '',
+			);
+		}
+		return $rows;
+	}
+
+	if ( $key === 'skills_groups' && is_array( $value ) ) {
+		if ( isset( $value[0] ) && is_string( $value[0] ) ) {
+			return $value;
+		}
+		$blocks = array();
+		foreach ( $value as $group ) {
+			if ( ! is_array( $group ) ) {
+				continue;
+			}
+			$items = isset( $group['items'] ) ? $group['items'] : array();
+			if ( is_string( $items ) ) {
+				$items = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n|,/', $items ) ) ) );
+			}
+			$lines = array(
+				( isset( $group['num'] ) ? $group['num'] : '' ) . '|' . ( isset( $group['title'] ) ? $group['title'] : '' ),
+			);
+			foreach ( (array) $items as $item ) {
+				$lines[] = (string) $item;
+			}
+			$blocks[] = implode( "\n", $lines );
+		}
+		return $blocks;
+	}
+
+	if ( $key === 'services' && is_array( $value ) ) {
+		if ( isset( $value[0] ) && is_string( $value[0] ) ) {
+			return $value;
+		}
+		$blocks = array();
+		foreach ( $value as $service ) {
+			if ( ! is_array( $service ) ) {
+				continue;
+			}
+			$blocks[] = ( isset( $service['num'] ) ? $service['num'] : '' ) . '|' .
+				( isset( $service['title'] ) ? $service['title'] : '' ) . '|' .
+				( isset( $service['note'] ) ? $service['note'] : '' );
+		}
+		return $blocks;
+	}
+
+	return $value;
+}
+
+/**
+ * Read a legacy ACF option / options_* value if present.
+ *
+ * @param string $key Field key.
+ * @return mixed|null
+ */
+function talbyte_read_legacy_option( $key ) {
+	if ( function_exists( 'get_field' ) ) {
+		$value = get_field( $key, 'option' );
+		if ( talbyte_has_value( $value ) ) {
+			return $value;
+		}
+	}
+	$legacy = get_option( 'options_' . $key, null );
+	if ( talbyte_has_value( $legacy ) ) {
+		return $legacy;
+	}
+	return null;
+}
+
+/**
+ * Write project meta without ACF.
+ *
+ * @param int    $post_id Post ID.
+ * @param string $key     Meta key.
+ * @param mixed  $value   Value.
+ */
+function talbyte_set_project_meta( $post_id, $key, $value ) {
+	if ( function_exists( 'rwmb_set_meta' ) ) {
+		rwmb_set_meta( $post_id, $key, $value );
+		return;
+	}
+	update_post_meta( $post_id, $key, $value );
+}
+
+/**
+ * Create default project posts once and seed Front Page defaults.
  */
 function talbyte_seed_content() {
+	$front_id = talbyte_ensure_front_page();
+	$d        = talbyte_defaults();
+
+	if ( $front_id > 0 ) {
+		foreach ( talbyte_home_meta_keys() as $key ) {
+			if ( ! isset( $d[ $key ] ) ) {
+				continue;
+			}
+			$existing = get_post_meta( $front_id, $key, true );
+			if ( talbyte_has_value( $existing ) ) {
+				continue;
+			}
+			talbyte_set_home_meta( $key, talbyte_prepare_home_meta_for_storage( $key, $d[ $key ] ), $front_id );
+		}
+		foreach ( array( 'hero_stats', 'about_facts', 'skills_groups', 'services' ) as $key ) {
+			$existing = get_post_meta( $front_id, $key, true );
+			if ( talbyte_has_value( $existing ) ) {
+				continue;
+			}
+			talbyte_set_home_meta( $key, talbyte_prepare_home_meta_for_storage( $key, $d[ $key ] ), $front_id );
+		}
+	}
+
 	if ( get_option( 'talbyte_seeded_v1' ) ) {
 		return;
 	}
@@ -47,79 +298,87 @@ function talbyte_seed_content() {
 			continue;
 		}
 
-		if ( function_exists( 'update_field' ) ) {
-			update_field( 'project_tag', $project['tag'], $post_id );
-			update_field( 'project_highlight', $project['highlight'], $post_id );
-			update_field( 'project_description', $project['description'], $post_id );
-			update_field( 'project_url', $project['url'], $post_id );
-			update_field( 'project_alt', $project['alt'], $post_id );
-		} else {
-			update_post_meta( $post_id, 'project_tag', $project['tag'] );
-			update_post_meta( $post_id, 'project_highlight', $project['highlight'] );
-			update_post_meta( $post_id, 'project_description', $project['description'] );
-			update_post_meta( $post_id, 'project_url', $project['url'] );
-			update_post_meta( $post_id, 'project_alt', $project['alt'] );
-		}
-
-		// Store theme-relative thumb path for fallback rendering.
+		talbyte_set_project_meta( $post_id, 'project_tag', $project['tag'] );
+		talbyte_set_project_meta( $post_id, 'project_description', $project['description'] );
+		talbyte_set_project_meta( $post_id, 'project_url', $project['url'] );
+		talbyte_set_project_meta( $post_id, 'project_alt', $project['alt'] );
+		talbyte_set_project_meta( $post_id, 'project_tech', $project['tech'] );
+		talbyte_set_project_meta( $post_id, 'project_cta', $project['cta'] );
 		update_post_meta( $post_id, '_talbyte_thumb', $project['thumb'] );
 	}
 
-	$d = talbyte_defaults();
-	if ( function_exists( 'update_field' ) ) {
-		foreach ( array(
-			'seo_title',
-			'seo_description',
-			'brand_first',
-			'brand_last',
-			'display_name',
-			'email',
-			'github_url',
-			'github_label',
-			'linkedin_url',
-			'linkedin_label',
-			'gravatar_url',
-			'gravatar_label',
-			'hero_badge',
-			'hero_title',
-			'hero_highlight',
-			'hero_bio',
-			'hero_cta_label',
-			'hero_cta_href',
-			'about_title',
-			'projects_title',
-			'projects_lead',
-			'projects_lead_highlight',
-			'skills_title',
-			'designer_title',
-			'designer_body',
-			'designer_skills',
-			'coder_title',
-			'coder_body',
-			'coder_skills',
-			'contact_title',
-			'contact_lead',
-			'contact_aside',
-			'form_name_label',
-			'form_email_label',
-			'form_message_label',
-			'form_submit',
-		) as $key ) {
-			if ( isset( $d[ $key ] ) ) {
-				update_field( $key, $d[ $key ], 'option' );
-			}
-		}
-		// Leave media fields empty so templates use theme asset defaults until uploaded in Media Library.
-	}
-
-	update_option( 'show_on_front', 'posts' );
 	update_option( 'talbyte_seeded_v1', 1 );
 }
 
 /**
- * One-time: move Dual Cop to the end of the projects carousel order.
+ * One-time: copy legacy ACF / options_* values onto the Front Page.
  */
-add_action( 'init', 'talbyte_reorder_projects_v2', 19 );
+function talbyte_migrate_acf_to_metabox() {
+	if ( get_option( 'talbyte_metabox_migrated_v1' ) ) {
+		return;
+	}
+
+	$front_id = talbyte_ensure_front_page();
+	if ( $front_id <= 0 ) {
+		return;
+	}
+
+	$d    = talbyte_defaults();
+	$keys = array_merge(
+		talbyte_home_meta_keys(),
+		array( 'hero_stats', 'about_facts', 'skills_groups', 'services', 'logo', 'hero_photo' )
+	);
+
+	foreach ( $keys as $key ) {
+		$existing = get_post_meta( $front_id, $key, true );
+		if ( talbyte_has_value( $existing ) ) {
+			continue;
+		}
+
+		$legacy = talbyte_read_legacy_option( $key );
+		if ( ! talbyte_has_value( $legacy ) && isset( $d[ $key ] ) ) {
+			$legacy = $d[ $key ];
+		}
+		if ( ! talbyte_has_value( $legacy ) ) {
+			continue;
+		}
+
+		// ACF image arrays → attachment ID for Meta Box single_image.
+		if ( in_array( $key, array( 'logo', 'hero_photo' ), true ) && is_array( $legacy ) && ! empty( $legacy['ID'] ) ) {
+			$legacy = (int) $legacy['ID'];
+		}
+
+		talbyte_set_home_meta( $key, talbyte_prepare_home_meta_for_storage( $key, $legacy ), $front_id );
+	}
+
+	// Project tech / CTA from defaults when missing.
+	foreach ( talbyte_default_projects() as $project ) {
+		$posts = get_posts(
+			array(
+				'post_type'              => 'portfolio_project',
+				'post_status'            => 'any',
+				'title'                  => $project['title'],
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		if ( empty( $posts ) ) {
+			continue;
+		}
+		$pid = (int) $posts[0];
+		if ( ! talbyte_has_value( get_post_meta( $pid, 'project_tech', true ) ) ) {
+			talbyte_set_project_meta( $pid, 'project_tech', $project['tech'] );
+		}
+		if ( ! talbyte_has_value( get_post_meta( $pid, 'project_cta', true ) ) ) {
+			talbyte_set_project_meta( $pid, 'project_cta', $project['cta'] );
+		}
+	}
+
+	update_option( 'talbyte_metabox_migrated_v1', 1 );
+}
 
 /**
  * Sync portfolio_project menu_order to the current default project list.
@@ -152,7 +411,6 @@ function talbyte_reorder_projects_v2() {
 			)
 		);
 
-		// Fallback for older WP / title query quirks.
 		if ( empty( $posts ) ) {
 			$all = get_posts(
 				array(
@@ -188,7 +446,6 @@ function talbyte_reorder_projects_v2() {
 		$order++;
 	}
 
-	// Any leftover custom projects keep going after the defaults.
 	$leftovers = get_posts(
 		array(
 			'post_type'              => 'portfolio_project',
@@ -221,71 +478,25 @@ function talbyte_reorder_projects_v2() {
 }
 
 /**
- * One-time refresh of copy for the ashithmk-inspired redesign.
- */
-add_action( 'init', 'talbyte_upgrade_design_v2', 20 );
-
-/**
- * Push new default strings into ACF options (and clear obsolete card blobs).
+ * One-time refresh of copy for the ashithmk-inspired redesign (Front Page meta).
  */
 function talbyte_upgrade_design_v2() {
 	if ( get_option( 'talbyte_design_v2' ) ) {
 		return;
 	}
 
-	$d    = talbyte_defaults();
-	$keys = array(
-		'seo_title',
-		'seo_description',
-		'brand_first',
-		'brand_last',
-		'intro_text',
-		'hero_role',
-		'hero_name_line1',
-		'hero_name_line2',
-		'hero_subtitle',
-		'hero_cta_label',
-		'hero_cta_href',
-		'hero_talk_label',
-		'hero_talk_href',
-		'about_tag',
-		'about_headline',
-		'about_slot_words',
-		'about_para_1',
-		'about_para_1_hl',
-		'about_para_2',
-		'about_para_2_hl',
-		'projects_title',
-		'projects_lead',
-		'projects_lead_highlight',
-		'skills_title',
-		'skills_tagline',
-		'services_title',
-		'contact_title',
-		'contact_lead',
-		'contact_aside',
-		'form_name_label',
-		'form_email_label',
-		'form_message_label',
-		'form_submit',
-	);
+	$front_id = talbyte_ensure_front_page();
+	$d        = talbyte_defaults();
 
-	foreach ( $keys as $key ) {
+	foreach ( talbyte_home_meta_keys() as $key ) {
 		if ( ! isset( $d[ $key ] ) ) {
 			continue;
 		}
-		if ( function_exists( 'update_field' ) ) {
-			update_field( $key, $d[ $key ], 'option' );
-		} else {
-			update_option( 'options_' . $key, $d[ $key ] );
-		}
+		talbyte_set_home_meta( $key, talbyte_prepare_home_meta_for_storage( $key, $d[ $key ] ), $front_id );
 	}
 
-	if ( function_exists( 'update_field' ) ) {
-		update_field( 'hero_stats', $d['hero_stats'], 'option' );
-		update_field( 'about_facts', $d['about_facts'], 'option' );
-		update_field( 'skills_groups', $d['skills_groups'], 'option' );
-		update_field( 'services', $d['services'], 'option' );
+	foreach ( array( 'hero_stats', 'about_facts', 'skills_groups', 'services' ) as $key ) {
+		talbyte_set_home_meta( $key, talbyte_prepare_home_meta_for_storage( $key, $d[ $key ] ), $front_id );
 	}
 
 	update_option( 'talbyte_design_v2', 1 );
@@ -294,21 +505,16 @@ function talbyte_upgrade_design_v2() {
 /**
  * One-time copy update: Frontend Developer → Full Stack Developer.
  */
-add_action( 'init', 'talbyte_upgrade_fullstack_copy', 21 );
-
-/**
- * Refresh role/subtitle/about/services strings in ACF options.
- */
 function talbyte_upgrade_fullstack_copy() {
 	if ( get_option( 'talbyte_fullstack_copy_v1' ) ) {
 		return;
 	}
 
-	$d = talbyte_defaults();
-	$keys = array(
+	$front_id = talbyte_ensure_front_page();
+	$d        = talbyte_defaults();
+	$keys     = array(
 		'seo_description',
 		'hero_subtitle',
-		'hero_bio',
 		'about_para_1',
 		'about_para_1_hl',
 	);
@@ -317,31 +523,17 @@ function talbyte_upgrade_fullstack_copy() {
 		if ( ! isset( $d[ $key ] ) ) {
 			continue;
 		}
-		if ( function_exists( 'update_field' ) ) {
-			update_field( $key, $d[ $key ], 'option' );
-		} else {
-			update_option( 'options_' . $key, $d[ $key ] );
-		}
+		talbyte_set_home_meta( $key, $d[ $key ], $front_id );
 	}
 
-	if ( function_exists( 'update_field' ) ) {
-		update_field( 'about_facts', $d['about_facts'], 'option' );
-		update_field( 'services', $d['services'], 'option' );
-	} else {
-		update_option( 'options_about_facts', $d['about_facts'] );
-		update_option( 'options_services', $d['services'] );
-	}
+	talbyte_set_home_meta( 'about_facts', talbyte_prepare_home_meta_for_storage( 'about_facts', $d['about_facts'] ), $front_id );
+	talbyte_set_home_meta( 'services', talbyte_prepare_home_meta_for_storage( 'services', $d['services'] ), $front_id );
 
 	update_option( 'talbyte_fullstack_copy_v1', 1 );
 }
 
 /**
- * Admin notice pointing to Portfolio Settings.
- */
-add_action( 'admin_notices', 'talbyte_admin_edit_guide' );
-
-/**
- * Show a short edit guide once.
+ * Show a short edit guide once on the dashboard.
  */
 function talbyte_admin_edit_guide() {
 	if ( ! current_user_can( 'edit_theme_options' ) ) {
@@ -354,5 +546,15 @@ function talbyte_admin_edit_guide() {
 	if ( ! $screen || $screen->base !== 'dashboard' ) {
 		return;
 	}
-	echo '<div class="notice notice-info is-dismissible"><p><strong>Talbyte Portfolio:</strong> Edit site copy under <a href="' . esc_url( admin_url( 'admin.php?page=talbyte-portfolio-settings' ) ) . '">Portfolio Settings</a>. Manage carousel items under <a href="' . esc_url( admin_url( 'edit.php?post_type=portfolio_project' ) ) . '">Projects</a> (drag order via Order / menu_order).</p></div>';
+
+	$front_id = talbyte_front_page_id();
+	$home_url = $front_id > 0
+		? get_edit_post_link( $front_id, 'raw' )
+		: admin_url( 'options-reading.php' );
+
+	$plugin_note = function_exists( 'rwmb_meta' )
+		? ''
+		: ' Install and activate <strong>Meta Box</strong> (or Meta Box Lite) so the homepage fields appear.';
+
+	echo '<div class="notice notice-info is-dismissible"><p><strong>Talbyte Portfolio:</strong> Edit homepage copy on the <a href="' . esc_url( $home_url ) . '">Front Page</a>. Manage carousel items under <a href="' . esc_url( admin_url( 'edit.php?post_type=portfolio_project' ) ) . '">Projects</a>.' . $plugin_note . '</p></div>';
 }

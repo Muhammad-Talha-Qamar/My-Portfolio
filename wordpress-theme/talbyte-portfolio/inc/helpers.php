@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme helpers — ACF-aware getters with static defaults.
+ * Theme helpers — Meta Box-aware getters with static defaults.
  *
  * @package Talbyte_Portfolio
  */
@@ -8,24 +8,252 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Read an options field (ACF) with fallback.
+ * ID of the static Front Page used for homepage Meta Box fields.
+ *
+ * @return int
+ */
+function talbyte_front_page_id() {
+	if ( get_option( 'show_on_front' ) !== 'page' ) {
+		return 0;
+	}
+	return (int) get_option( 'page_on_front' );
+}
+
+/**
+ * Whether a raw meta value counts as "set".
+ *
+ * @param mixed $value Raw value.
+ * @return bool
+ */
+function talbyte_has_value( $value ) {
+	if ( $value === null || $value === false || $value === '' ) {
+		return false;
+	}
+	if ( is_array( $value ) && empty( $value ) ) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * Normalize Meta Box key_value rows into labelled arrays.
+ *
+ * @param mixed  $value Raw key_value / array value.
+ * @param string $mode  'stats' (num/label) or 'facts' (label/value).
+ * @return array<int,array<string,string>>
+ */
+function talbyte_normalize_key_value( $value, $mode = 'facts' ) {
+	if ( ! is_array( $value ) || empty( $value ) ) {
+		return array();
+	}
+
+	$rows = array();
+	foreach ( $value as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$key = isset( $row['key'] ) ? trim( (string) $row['key'] ) : '';
+		$val = isset( $row['value'] ) ? trim( (string) $row['value'] ) : '';
+		if ( $key === '' && $val === '' ) {
+			continue;
+		}
+		if ( $mode === 'stats' ) {
+			$rows[] = array(
+				'num'   => $key,
+				'label' => $val,
+			);
+		} else {
+			$rows[] = array(
+				'label' => $key,
+				'value' => $val,
+			);
+		}
+	}
+	return $rows;
+}
+
+/**
+ * Normalize cloneable skills_groups textareas into group arrays.
+ *
+ * @param mixed $value Raw meta (string, list of strings, or already-normalized arrays).
+ * @return array<int,array<string,mixed>>
+ */
+function talbyte_normalize_skills_groups( $value ) {
+	if ( ! is_array( $value ) || empty( $value ) ) {
+		if ( is_string( $value ) && trim( $value ) !== '' ) {
+			$value = array( $value );
+		} else {
+			return array();
+		}
+	}
+
+	// Already in template shape.
+	if ( isset( $value[0] ) && is_array( $value[0] ) && ( isset( $value[0]['title'] ) || isset( $value[0]['items'] ) ) ) {
+		$out = array();
+		foreach ( $value as $group ) {
+			if ( ! is_array( $group ) ) {
+				continue;
+			}
+			$items = isset( $group['items'] ) ? $group['items'] : array();
+			if ( is_string( $items ) ) {
+				$items = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n|,/', $items ) ) ) );
+			}
+			$out[] = array(
+				'num'   => isset( $group['num'] ) ? (string) $group['num'] : '',
+				'title' => isset( $group['title'] ) ? (string) $group['title'] : '',
+				'items' => array_values( (array) $items ),
+			);
+		}
+		return $out;
+	}
+
+	$out = array();
+	foreach ( $value as $i => $block ) {
+		if ( ! is_string( $block ) ) {
+			continue;
+		}
+		$lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $block ) ) ) );
+		if ( empty( $lines ) ) {
+			continue;
+		}
+		$head  = array_shift( $lines );
+		$num   = '';
+		$title = $head;
+		if ( strpos( $head, '|' ) !== false ) {
+			$parts = array_map( 'trim', explode( '|', $head, 2 ) );
+			$num   = isset( $parts[0] ) ? $parts[0] : '';
+			$title = isset( $parts[1] ) ? $parts[1] : '';
+		}
+		if ( $num === '' ) {
+			$num = str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT );
+		}
+		$out[] = array(
+			'num'   => $num,
+			'title' => $title,
+			'items' => $lines,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Normalize cloneable services textareas into service arrays.
+ *
+ * @param mixed $value Raw meta.
+ * @return array<int,array<string,string>>
+ */
+function talbyte_normalize_services( $value ) {
+	if ( ! is_array( $value ) || empty( $value ) ) {
+		if ( is_string( $value ) && trim( $value ) !== '' ) {
+			$value = array( $value );
+		} else {
+			return array();
+		}
+	}
+
+	if ( isset( $value[0] ) && is_array( $value[0] ) && ( isset( $value[0]['title'] ) || isset( $value[0]['note'] ) ) ) {
+		return $value;
+	}
+
+	$out = array();
+	foreach ( $value as $i => $block ) {
+		if ( ! is_string( $block ) ) {
+			continue;
+		}
+		$block = trim( $block );
+		if ( $block === '' ) {
+			continue;
+		}
+		$parts = array_map( 'trim', explode( '|', $block, 3 ) );
+		$num   = isset( $parts[0] ) ? $parts[0] : str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT );
+		$title = isset( $parts[1] ) ? $parts[1] : '';
+		$note  = isset( $parts[2] ) ? $parts[2] : '';
+		if ( count( $parts ) === 1 ) {
+			$title = $parts[0];
+			$num   = str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT );
+			$note  = '';
+		} elseif ( count( $parts ) === 2 ) {
+			$num   = str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT );
+			$title = $parts[0];
+			$note  = $parts[1];
+		}
+		$out[] = array(
+			'num'   => $num,
+			'title' => $title,
+			'note'  => $note,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Apply shape normalizers for complex homepage fields.
+ *
+ * @param string $key   Field name.
+ * @param mixed  $value Raw value.
+ * @return mixed
+ */
+function talbyte_normalize_option_value( $key, $value ) {
+	if ( $key === 'hero_stats' ) {
+		$norm = talbyte_normalize_key_value( $value, 'stats' );
+		return ! empty( $norm ) ? $norm : $value;
+	}
+	if ( $key === 'about_facts' ) {
+		$norm = talbyte_normalize_key_value( $value, 'facts' );
+		return ! empty( $norm ) ? $norm : $value;
+	}
+	if ( $key === 'skills_groups' ) {
+		$norm = talbyte_normalize_skills_groups( $value );
+		return ! empty( $norm ) ? $norm : $value;
+	}
+	if ( $key === 'services' ) {
+		$norm = talbyte_normalize_services( $value );
+		return ! empty( $norm ) ? $norm : $value;
+	}
+	return $value;
+}
+
+/**
+ * Read a homepage / site field from the Front Page (Meta Box) with fallbacks.
  *
  * @param string $key     Field name.
  * @param mixed  $default Default value.
  * @return mixed
  */
 function talbyte_option( $key, $default = '' ) {
-	if ( function_exists( 'get_field' ) ) {
-		$value = get_field( $key, 'option' );
-		if ( $value !== null && $value !== false && $value !== '' ) {
-			return $value;
+	$front_id = talbyte_front_page_id();
+
+	if ( $front_id > 0 ) {
+		if ( function_exists( 'rwmb_meta' ) ) {
+			$value = rwmb_meta( $key, array(), $front_id );
+			if ( talbyte_has_value( $value ) ) {
+				return talbyte_normalize_option_value( $key, $value );
+			}
+		}
+		$meta = get_post_meta( $front_id, $key, true );
+		if ( talbyte_has_value( $meta ) ) {
+			return talbyte_normalize_option_value( $key, $meta );
 		}
 	}
+
+	// Legacy ACF options (one-release migration fallback).
+	if ( function_exists( 'get_field' ) ) {
+		$value = get_field( $key, 'option' );
+		if ( talbyte_has_value( $value ) ) {
+			return talbyte_normalize_option_value( $key, $value );
+		}
+	}
+
+	$legacy = get_option( 'options_' . $key, null );
+	if ( talbyte_has_value( $legacy ) ) {
+		return talbyte_normalize_option_value( $key, $legacy );
+	}
+
 	return $default;
 }
 
 /**
- * Read a post field (ACF) with fallback.
+ * Read a post field (Meta Box) with fallback.
  *
  * @param string   $key     Field name.
  * @param int|null $post_id Post ID.
@@ -33,13 +261,54 @@ function talbyte_option( $key, $default = '' ) {
  * @return mixed
  */
 function talbyte_field( $key, $post_id = null, $default = '' ) {
-	if ( function_exists( 'get_field' ) ) {
-		$value = get_field( $key, $post_id );
-		if ( $value !== null && $value !== false && $value !== '' ) {
+	if ( $post_id === null ) {
+		$post_id = get_the_ID();
+	}
+	$post_id = (int) $post_id;
+
+	if ( $post_id > 0 && function_exists( 'rwmb_meta' ) ) {
+		$value = rwmb_meta( $key, array(), $post_id );
+		if ( talbyte_has_value( $value ) ) {
 			return $value;
 		}
 	}
+
+	if ( $post_id > 0 ) {
+		$meta = get_post_meta( $post_id, $key, true );
+		if ( talbyte_has_value( $meta ) ) {
+			return $meta;
+		}
+	}
+
+	// Legacy ACF post fields.
+	if ( function_exists( 'get_field' ) ) {
+		$value = get_field( $key, $post_id );
+		if ( talbyte_has_value( $value ) ) {
+			return $value;
+		}
+	}
+
 	return $default;
+}
+
+/**
+ * Write a homepage field onto the Front Page (Meta Box or post meta).
+ *
+ * @param string $key   Field name.
+ * @param mixed  $value Value to store.
+ * @param int    $post_id Front page ID (0 = resolve).
+ * @return bool
+ */
+function talbyte_set_home_meta( $key, $value, $post_id = 0 ) {
+	$post_id = $post_id > 0 ? (int) $post_id : talbyte_front_page_id();
+	if ( $post_id <= 0 ) {
+		return false;
+	}
+	if ( function_exists( 'rwmb_set_meta' ) ) {
+		rwmb_set_meta( $post_id, $key, $value );
+		return true;
+	}
+	return (bool) update_post_meta( $post_id, $key, $value );
 }
 
 /**
@@ -90,9 +359,9 @@ function talbyte_asset( $path ) {
 }
 
 /**
- * Resolve image URL from ACF image array/ID/string or default path.
+ * Resolve image URL from Meta Box / attachment ID / array / URL or default path.
  *
- * @param mixed  $image   ACF image value.
+ * @param mixed  $image    Image value (ID, array with url, or URL string).
  * @param string $fallback Relative assets path.
  * @return string
  */
