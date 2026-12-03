@@ -8,6 +8,50 @@
 defined( 'ABSPATH' ) || exit;
 
 add_filter( 'rwmb_meta_boxes', 'talbyte_register_meta_boxes' );
+add_action( 'add_meta_boxes', 'talbyte_limit_home_meta_boxes', 99 );
+
+/**
+ * Homepage Meta Box group IDs (shown only on the Front Page).
+ *
+ * @return array<int,string>
+ */
+function talbyte_home_meta_box_ids() {
+	return array(
+		'talbyte_site_brand',
+		'talbyte_hero',
+		'talbyte_about',
+		'talbyte_skills',
+		'talbyte_services',
+		'talbyte_projects_section',
+		'talbyte_contact',
+	);
+}
+
+/**
+ * Remove homepage field groups unless editing the static Front Page.
+ *
+ * Free Meta Box has no post_ids location rule, so register on all pages
+ * then hide elsewhere at add_meta_boxes time.
+ */
+function talbyte_limit_home_meta_boxes() {
+	$front_id = talbyte_front_page_id();
+	$post_id  = 0;
+	if ( isset( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$post_id = (int) $_GET['post']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	} elseif ( isset( $_POST['post_ID'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$post_id = (int) $_POST['post_ID']; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	}
+
+	if ( $front_id > 0 && $post_id === $front_id ) {
+		return;
+	}
+
+	foreach ( talbyte_home_meta_box_ids() as $box_id ) {
+		remove_meta_box( $box_id, 'page', 'normal' );
+		remove_meta_box( $box_id, 'page', 'side' );
+		remove_meta_box( $box_id, 'page', 'advanced' );
+	}
+}
 
 /**
  * Register Meta Box field groups when the plugin is active.
@@ -16,18 +60,14 @@ add_filter( 'rwmb_meta_boxes', 'talbyte_register_meta_boxes' );
  * @return array
  */
 function talbyte_register_meta_boxes( $meta_boxes ) {
-	$d        = talbyte_defaults();
-	$front_id = talbyte_front_page_id();
+	$d = talbyte_defaults();
 
-	// Homepage / site fields live on the static Front Page only.
+	// Homepage / site fields: registered on pages; limited to Front Page in talbyte_limit_home_meta_boxes().
 	$page_args = array(
 		'post_types' => array( 'page' ),
 		'context'    => 'normal',
 		'priority'   => 'high',
 	);
-	if ( $front_id > 0 ) {
-		$page_args['post_ids'] = array( $front_id );
-	}
 
 	$meta_boxes[] = array_merge(
 		$page_args,
