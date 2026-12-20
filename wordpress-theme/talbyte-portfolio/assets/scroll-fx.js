@@ -23,6 +23,7 @@
     ".about__headline",
     ".about__para",
     ".about__fact-item",
+    ".skills__section-num",
     ".skills__title",
     ".skills__col",
     ".skills__footer",

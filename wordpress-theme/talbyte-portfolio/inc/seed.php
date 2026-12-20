@@ -13,6 +13,7 @@ add_action( 'init', 'talbyte_migrate_acf_to_metabox', 22 );
 add_action( 'init', 'talbyte_reorder_projects_v2', 19 );
 add_action( 'init', 'talbyte_upgrade_design_v2', 20 );
 add_action( 'init', 'talbyte_upgrade_fullstack_copy', 21 );
+add_action( 'init', 'talbyte_upgrade_review_polish_v1', 23 );
 add_action( 'admin_notices', 'talbyte_admin_edit_guide' );
 
 /**
@@ -301,6 +302,7 @@ function talbyte_seed_content() {
 		talbyte_set_project_meta( $post_id, 'project_tag', $project['tag'] );
 		talbyte_set_project_meta( $post_id, 'project_description', $project['description'] );
 		talbyte_set_project_meta( $post_id, 'project_url', $project['url'] );
+		talbyte_set_project_meta( $post_id, 'project_repo', isset( $project['repo'] ) ? $project['repo'] : '' );
 		talbyte_set_project_meta( $post_id, 'project_alt', $project['alt'] );
 		talbyte_set_project_meta( $post_id, 'project_tech', $project['tech'] );
 		talbyte_set_project_meta( $post_id, 'project_cta', $project['cta'] );
@@ -530,6 +532,110 @@ function talbyte_upgrade_fullstack_copy() {
 	talbyte_set_home_meta( 'services', talbyte_prepare_home_meta_for_storage( 'services', $d['services'] ), $front_id );
 
 	update_option( 'talbyte_fullstack_copy_v1', 1 );
+}
+
+/**
+ * Find a portfolio project ID by title (case-insensitive).
+ *
+ * @param string $title Project title.
+ * @return int
+ */
+function talbyte_find_project_id_by_title( $title ) {
+	$title = (string) $title;
+	if ( $title === '' ) {
+		return 0;
+	}
+
+	$posts = get_posts(
+		array(
+			'post_type'              => 'portfolio_project',
+			'post_status'            => 'any',
+			'title'                  => $title,
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+
+	if ( empty( $posts ) ) {
+		$all = get_posts(
+			array(
+				'post_type'              => 'portfolio_project',
+				'post_status'            => 'any',
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		foreach ( $all as $pid ) {
+			if ( strcasecmp( get_the_title( $pid ), $title ) === 0 ) {
+				return (int) $pid;
+			}
+		}
+		return 0;
+	}
+
+	return (int) $posts[0];
+}
+
+/**
+ * One-time reviewer polish: stack copy, repo links, and original-first project order.
+ */
+function talbyte_upgrade_review_polish_v1() {
+	if ( get_option( 'talbyte_review_polish_v1' ) ) {
+		return;
+	}
+
+	$front_id = talbyte_ensure_front_page();
+	$d        = talbyte_defaults();
+	$keys     = array(
+		'seo_description',
+		'about_para_1',
+		'about_para_1_hl',
+	);
+
+	if ( $front_id > 0 ) {
+		foreach ( $keys as $key ) {
+			if ( ! isset( $d[ $key ] ) ) {
+				continue;
+			}
+			talbyte_set_home_meta( $key, $d[ $key ], $front_id );
+		}
+		talbyte_set_home_meta( 'about_facts', talbyte_prepare_home_meta_for_storage( 'about_facts', $d['about_facts'] ), $front_id );
+		talbyte_set_home_meta( 'skills_groups', talbyte_prepare_home_meta_for_storage( 'skills_groups', $d['skills_groups'] ), $front_id );
+		talbyte_set_home_meta( 'services', talbyte_prepare_home_meta_for_storage( 'services', $d['services'] ), $front_id );
+	}
+
+	$order = 0;
+	foreach ( talbyte_default_projects() as $project ) {
+		$post_id = talbyte_find_project_id_by_title( isset( $project['title'] ) ? $project['title'] : '' );
+		if ( $post_id <= 0 ) {
+			continue;
+		}
+
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'menu_order' => $order++,
+			)
+		);
+
+		if ( ! empty( $project['repo'] ) ) {
+			talbyte_set_project_meta( $post_id, 'project_repo', $project['repo'] );
+		}
+		if ( ! empty( $project['tech'] ) ) {
+			talbyte_set_project_meta( $post_id, 'project_tech', $project['tech'] );
+		}
+		if ( ! empty( $project['tag'] ) ) {
+			talbyte_set_project_meta( $post_id, 'project_tag', $project['tag'] );
+		}
+	}
+
+	update_option( 'talbyte_review_polish_v1', 1 );
 }
 
 /**

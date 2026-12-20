@@ -29,6 +29,7 @@ if ( ! is_array( $facts ) || empty( $facts ) ) {
         <div class="about__grid">
           <div class="about__col about__col-left">
             <div class="about__tag" data-fx="slide-right" data-fx-out="slide-left">
+              <span class="about__section-num">01</span>
               <span class="about__tag-label"><?php echo esc_html( $tag ); ?></span>
               <span class="about__tag-slash" aria-hidden="true">/</span>
             </div>

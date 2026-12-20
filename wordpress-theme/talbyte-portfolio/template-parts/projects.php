@@ -37,13 +37,19 @@ if ( $query->have_posts() ) {
 			$fallback = get_post_meta( $pid, '_talbyte_thumb', true );
 			$thumb    = $fallback ? talbyte_asset( $fallback ) : '';
 		}
-		$tech = talbyte_project_meta( $pid, 'project_tech', '' );
+		$tech        = talbyte_project_meta( $pid, 'project_tech', '' );
+		$default_row = talbyte_default_project_by_title( get_the_title() );
+		$repo        = talbyte_project_meta( $pid, 'project_repo', '' );
+		if ( ! $repo && is_array( $default_row ) && ! empty( $default_row['repo'] ) ) {
+			$repo = $default_row['repo'];
+		}
 		$projects[] = array(
 			'title'       => get_the_title(),
 			'highlight'   => talbyte_project_meta( $pid, 'project_highlight', '' ),
 			'tag'         => talbyte_project_meta( $pid, 'project_tag', '' ),
 			'description' => talbyte_project_meta( $pid, 'project_description', '' ),
 			'url'         => talbyte_project_meta( $pid, 'project_url', '#' ),
+			'repo'        => $repo,
 			'alt'         => talbyte_project_meta( $pid, 'project_alt', get_the_title() ),
 			'thumb'       => $thumb,
 			'tech'        => $tech,
@@ -61,6 +67,7 @@ if ( empty( $projects ) ) {
 			'tag'         => $p['tag'],
 			'description' => $p['description'],
 			'url'         => $p['url'],
+			'repo'        => isset( $p['repo'] ) ? $p['repo'] : '',
 			'alt'         => $p['alt'],
 			'thumb'       => talbyte_asset( $p['thumb'] ),
 			'tech'        => isset( $p['tech'] ) ? $p['tech'] : '',
@@ -74,7 +81,7 @@ $total = count( $projects );
     <section class="projects site-section" id="projects" aria-label="Projects build log">
       <div class="projects__header">
         <div class="projects__header-left">
-          <span class="projects__meta-label" data-fx="slide-right" data-fx-out="slide-left">BUILD LOG</span>
+          <span class="projects__meta-label" data-fx="slide-right" data-fx-out="slide-left">03 BUILD LOG</span>
           <h2 class="projects__title" data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="50"><?php echo esc_html( $title ); ?></h2>
           <p class="projects__subtitle" data-fx="rise" data-fx-out="drift" data-fx-delay="110"><?php echo talbyte_title_html( $lead, $lead_hl, 'hl' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
         </div>
@@ -117,9 +124,16 @@ $total = count( $projects );
                   <span class="project-card__tech-pill"><?php echo esc_html( $tech ); ?></span>
                   <?php endforeach; ?>
                 </div>
-                <a class="project-card__cta" href="<?php echo esc_url( $project['url'] ); ?>" target="_blank" rel="noreferrer noopener" aria-label="<?php echo esc_attr( $cta . ' for ' . $project['title'] ); ?>">
-                  <?php echo esc_html( $cta ); ?><span class="project-card__arrow" aria-hidden="true">↗</span>
-                </a>
+                <div class="project-card__actions">
+                  <a class="project-card__cta" href="<?php echo esc_url( $project['url'] ); ?>" target="_blank" rel="noreferrer noopener" aria-label="<?php echo esc_attr( $cta . ' for ' . $project['title'] ); ?>">
+                    <?php echo esc_html( $cta ); ?><span class="project-card__arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <?php if ( ! empty( $project['repo'] ) ) : ?>
+                  <a class="project-card__cta project-card__cta--source" href="<?php echo esc_url( $project['repo'] ); ?>" target="_blank" rel="noreferrer noopener" aria-label="<?php echo esc_attr( 'Source code for ' . $project['title'] ); ?>">
+                    SOURCE CODE<span class="project-card__arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <?php endif; ?>
+                </div>
               </div>
             </article>
             <?php endforeach; ?>

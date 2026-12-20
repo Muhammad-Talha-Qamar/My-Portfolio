@@ -23,6 +23,7 @@ if ( ! is_array( $tag_parts ) || count( $tag_parts ) < 2 ) {
       <div class="skills__container">
         <div class="skills__header">
           <div class="skills__header-left">
+            <span class="skills__section-num" data-fx="drop" data-fx-out="rise">02</span>
             <h2 class="skills__title" data-fx="clip" data-fx-out="spin"><?php echo esc_html( $title ); ?></h2>
           </div>
         </div>

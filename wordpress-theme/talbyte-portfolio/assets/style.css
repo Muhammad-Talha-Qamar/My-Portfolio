@@ -1425,6 +1425,9 @@ canvas[data-falling-leaves] {
 
 /* About */
 .about__tag {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   margin-bottom: 1.2rem;
   color: var(--accent);
   font: 700 0.72rem/1 var(--font-mono);
@@ -1553,6 +1556,12 @@ canvas[data-falling-leaves] {
   justify-content: space-between;
   gap: 1.25rem;
   margin-bottom: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+.skills__header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 
 .skills__title,
@@ -1940,6 +1949,14 @@ canvas[data-falling-leaves] {
   border-radius: 4px;
 }
 
+.project-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem 1.05rem;
+}
+
 .project-card__cta {
   display: inline-flex;
   align-items: center;
@@ -1973,6 +1990,14 @@ canvas[data-falling-leaves] {
 
 .project-card__cta:hover .project-card__arrow {
   transform: translateX(3px);
+}
+
+.project-card__cta--source {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.project-card__cta--source:hover {
+  color: #fff;
 }
 
 .projects__meta-label {
@@ -2076,6 +2101,8 @@ canvas[data-falling-leaves] {
 
 .contact__section-num,
 .services__section-num,
+.skills__section-num,
+.about__section-num,
 .contact__card-num {
   color: var(--accent);
   font: 700 0.75rem/1 var(--font-mono);
@@ -3078,7 +3105,7 @@ html.is-lite [data-fx].fx-out-down {
   }
 
   .skills__col {
-    min-height: 280px;
+    min-height: 320px;
     padding: 2.25rem 2rem;
     border-right: 1px solid var(--border);
   }

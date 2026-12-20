@@ -52,7 +52,7 @@ Use Key/Value rows (Hero stats: key = number, value = label; About facts: key = 
 ## Projects
 
 1. Open **Projects → Add New**.
-2. Set **title**, **Tag**, **Description**, **Project URL**, **Tech pills**, **CTA label**, **Thumbnail alt**, and **Featured Image**.
+2. Set **title**, **Tag**, **Description**, **Project URL**, **GitHub repo URL**, **Tech pills**, **CTA label**, **Thumbnail alt**, and **Featured Image**.
 3. Use **Order** (menu order) to control carousel order (lower = earlier).
 4. Publish.
 

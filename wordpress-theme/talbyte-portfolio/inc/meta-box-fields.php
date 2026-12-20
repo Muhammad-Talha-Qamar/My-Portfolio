@@ -461,6 +461,12 @@ function talbyte_register_meta_boxes( $meta_boxes ) {
 				'type' => 'url',
 			),
 			array(
+				'name' => __( 'GitHub repo URL', 'talbyte-portfolio' ),
+				'id'   => 'project_repo',
+				'type' => 'url',
+				'desc' => __( 'Shown as SOURCE CODE next to the live demo.', 'talbyte-portfolio' ),
+			),
+			array(
 				'name' => __( 'Thumbnail alt text', 'talbyte-portfolio' ),
 				'id'   => 'project_alt',
 				'type' => 'text',

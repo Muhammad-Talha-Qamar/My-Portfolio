@@ -1,9 +1,9 @@
 {
-  "builtAt": "2026-11-21T06:41:16.293Z",
+  "builtAt": "2026-12-20T07:33:37.853Z",
   "css": {
     "file": "dist/style.min.css",
-    "before": 75347,
-    "after": 59495
+    "before": 75813,
+    "after": 59864
   },
   "js": {
     "main": {
@@ -18,8 +18,8 @@
     },
     "scrollFx": {
       "file": "dist/scroll-fx.min.js",
-      "before": 9971,
-      "after": 5177
+      "before": 9999,
+      "after": 5200
     },
     "intro": {
       "file": "dist/intro-loader.min.js",
