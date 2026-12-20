@@ -235,7 +235,7 @@
   const cards = [...(track?.querySelectorAll(":scope > .project-card") || [])];
   if (!track || !viewport || cards.length === 0) return;
 
-  const AUTOPLAY_MS = 6500;
+  const AUTOPLAY_MS = 2000;
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;

@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-20T07:33:37.853Z",
+  "builtAt": "2026-12-20T07:59:45.167Z",
   "css": {
     "file": "dist/style.min.css",
     "before": 75813,
@@ -9,7 +9,7 @@
     "main": {
       "file": "dist/main.min.js",
       "before": 22774,
-      "after": 11805
+      "after": 11804
     },
     "aosInit": {
       "file": "dist/aos-init.min.js",
