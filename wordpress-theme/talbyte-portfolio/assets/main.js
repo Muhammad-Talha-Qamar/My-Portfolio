@@ -252,6 +252,7 @@
   let stepping = false;
   let skipClickUntil = 0;
   let carouselInView = false;
+  let autoplayUnlocked = false;
   let wheelAcc = 0;
   let wheelLockUntil = 0;
 
@@ -260,6 +261,7 @@
   const WHEEL_LOCK_MS = 520;
 
   root.classList.add("is-coverflow");
+  stopAutoplay();
 
   function wrapOffset(i) {
     const n = cards.length;
@@ -422,8 +424,12 @@
     root.classList.add("is-paused");
   }
 
+  function unlockAutoplay() {
+    autoplayUnlocked = true;
+  }
+
   function startAutoplay() {
-    if (prefersReducedMotion || cards.length <= 1) return;
+    if (!autoplayUnlocked || prefersReducedMotion || cards.length <= 1) return;
     stopAutoplay();
     root.classList.remove("is-paused");
     restartProgress();
@@ -442,8 +448,10 @@
     }
     syncUi();
     if (keepStepping) return;
-    if (user) startAutoplay();
-    else restartProgress();
+    if (user) {
+      unlockAutoplay();
+      startAutoplay();
+    } else restartProgress();
   }
 
   /**
@@ -456,6 +464,7 @@
     if (target === active || stepping) return;
 
     window.clearTimeout(stepTimer);
+    unlockAutoplay();
     stopAutoplay();
     stepping = true;
     promoteIndex = target;
@@ -740,9 +749,17 @@
       const io = new IntersectionObserver(
         ([entry]) => {
           carouselInView = !!entry?.isIntersecting;
-          if (carouselInView) startAutoplay();
-          else {
+          if (carouselInView) {
+            if (!autoplayUnlocked) {
+              active = 0;
+              syncUi({ animate: false });
+            }
+            unlockAutoplay();
+            startAutoplay();
+          } else if (!autoplayUnlocked) {
             stopAutoplay();
+            wheelAcc = 0;
+          } else {
             wheelAcc = 0;
           }
         },
@@ -751,6 +768,7 @@
       io.observe(root);
     } else {
       carouselInView = true;
+      unlockAutoplay();
       startAutoplay();
     }
   });
