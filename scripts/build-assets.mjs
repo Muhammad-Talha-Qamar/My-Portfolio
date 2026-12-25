@@ -94,6 +94,18 @@ const grid = await minifyJs(
   path.join(themeAssets, 'interactive-grid.js'),
   path.join(dist, 'interactive-grid.min.js')
 );
+const water = await minifyJs(
+  path.join(themeAssets, 'hero-water-type.js'),
+  path.join(dist, 'hero-water-type.min.js')
+);
+const touchType = await minifyJs(
+  path.join(themeAssets, 'hero-touch-type.js'),
+  path.join(dist, 'hero-touch-type.min.js')
+);
+const touchMotion = await minifyJs(
+  path.join(themeAssets, 'touch-motion.js'),
+  path.join(dist, 'touch-motion.min.js')
+);
 const dial = await minifyJs(
   path.join(themeAssets, 'scroll-dial.js'),
   path.join(dist, 'scroll-dial.min.js')
@@ -136,6 +148,9 @@ const manifest = {
     intro: { file: 'dist/intro-loader.min.js', ...intro },
     leaves: { file: 'dist/falling-leaves.min.js', ...leaves },
     grid: { file: 'dist/interactive-grid.min.js', ...grid },
+    water: { file: 'dist/hero-water-type.min.js', ...water },
+    touchType: { file: 'dist/hero-touch-type.min.js', ...touchType },
+    touchMotion: { file: 'dist/touch-motion.min.js', ...touchMotion },
     dial: { file: 'dist/scroll-dial.min.js', ...dial },
   },
   webp: images,
@@ -150,6 +165,9 @@ console.log(`  FX   ${kb(scrollFx.before)} → ${kb(scrollFx.after)}`);
 console.log(`  INTRO ${kb(intro.before)} → ${kb(intro.after)}`);
 console.log(`  LEAVES ${kb(leaves.before)} → ${kb(leaves.after)}`);
 console.log(`  GRID ${kb(grid.before)} → ${kb(grid.after)}`);
+console.log(`  WATER ${kb(water.before)} → ${kb(water.after)}`);
+console.log(`  TOUCHTYPE ${kb(touchType.before)} → ${kb(touchType.after)}`);
+console.log(`  TOUCH ${kb(touchMotion.before)} → ${kb(touchMotion.after)}`);
 console.log(`  DIAL ${kb(dial.before)} → ${kb(dial.after)}`);
 for (const img of images) {
   console.log(`  WEBP ${img.srcRel} ${kb(img.before)} → ${img.destRel} ${kb(img.after)}`);

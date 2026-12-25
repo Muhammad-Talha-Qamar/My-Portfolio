@@ -1,15 +1,15 @@
 {
-  "builtAt": "2026-12-25T16:04:38.572Z",
+  "builtAt": "2026-12-25T16:55:13.065Z",
   "css": {
     "file": "dist/style.min.css",
-    "before": 76137,
-    "after": 60140
+    "before": 91714,
+    "after": 72222
   },
   "js": {
     "main": {
       "file": "dist/main.min.js",
-      "before": 23222,
-      "after": 11889
+      "before": 23408,
+      "after": 12000
     },
     "aosInit": {
       "file": "dist/aos-init.min.js",
@@ -18,28 +18,38 @@
     },
     "scrollFx": {
       "file": "dist/scroll-fx.min.js",
-      "before": 9999,
-      "after": 5200
+      "before": 10061,
+      "after": 5238
     },
     "intro": {
       "file": "dist/intro-loader.min.js",
-      "before": 7188,
-      "after": 4229
+      "before": 7828,
+      "after": 4584
     },
     "leaves": {
       "file": "dist/falling-leaves.min.js",
-      "before": 11544,
-      "after": 7046
+      "before": 11743,
+      "after": 7164
     },
     "grid": {
       "file": "dist/interactive-grid.min.js",
-      "before": 5971,
-      "after": 3074
+      "before": 6200,
+      "after": 3223
     },
     "water": {
       "file": "dist/hero-water-type.min.js",
-      "before": 12253,
-      "after": 5815
+      "before": 12566,
+      "after": 6027
+    },
+    "touchType": {
+      "file": "dist/hero-touch-type.min.js",
+      "before": 3666,
+      "after": 2313
+    },
+    "touchMotion": {
+      "file": "dist/touch-motion.min.js",
+      "before": 3593,
+      "after": 2460
     },
     "dial": {
       "file": "dist/scroll-dial.min.js",

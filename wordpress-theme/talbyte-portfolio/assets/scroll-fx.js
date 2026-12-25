@@ -1,7 +1,8 @@
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lite = root.classList.contains("is-lite") || reduceMotion;
+  const touch = root.classList.contains("is-touch");
+  const lite = root.classList.contains("is-lite") || reduceMotion || touch;
 
   const VARIANTS = [
     "rise",

@@ -177,6 +177,20 @@
 
   board.setAttribute("aria-label", text + " on a split-flap board");
 
+  const fitBoard = () => {
+    const tilesCount = Math.max(tiles.length, 1);
+    const gapCount = board.querySelectorAll(".site-intro__gap").length;
+    const available = Math.max(64, window.innerWidth - 16);
+    const gap = gapCount ? Math.min(10, Math.max(3, available * 0.02)) : 0;
+    const tileGap = Math.min(10, Math.max(3, available * 0.012));
+    const width = Math.floor(
+      (available - gap * gapCount - tileGap * Math.max(tilesCount - 1, 0)) / tilesCount
+    );
+    board.style.setProperty("--w", `${Math.max(10, Math.min(62, width))}px`);
+  };
+  fitBoard();
+  window.addEventListener("resize", fitBoard, { passive: true });
+
   const started = performance.now();
   const duration = reduceMotion ? 500 : 1900;
 

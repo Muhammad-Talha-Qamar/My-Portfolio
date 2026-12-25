@@ -62,6 +62,9 @@ function talbyte_enqueue_assets() {
 	$js_intro = talbyte_asset_file( 'intro-loader.js', 'dist/intro-loader.min.js' );
 	$js_leaves = talbyte_asset_file( 'falling-leaves.js', 'dist/falling-leaves.min.js' );
 	$js_grid   = talbyte_asset_file( 'interactive-grid.js', 'dist/interactive-grid.min.js' );
+	$js_water  = talbyte_asset_file( 'hero-water-type.js', 'dist/hero-water-type.min.js' );
+	$js_touch_type = talbyte_asset_file( 'hero-touch-type.js', 'dist/hero-touch-type.min.js' );
+	$js_touch  = talbyte_asset_file( 'touch-motion.js', 'dist/touch-motion.min.js' );
 	$js_fx     = talbyte_asset_file( 'scroll-fx.js', 'dist/scroll-fx.min.js' );
 	$js_dial   = talbyte_asset_file( 'scroll-dial.js', 'dist/scroll-dial.min.js' );
 
@@ -85,6 +88,9 @@ function talbyte_enqueue_assets() {
 
 	wp_enqueue_script( 'talbyte-intro', $uri . '/' . $js_intro, array(), $js_ver( $js_intro ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-grid', $uri . '/' . $js_grid, array(), $js_ver( $js_grid ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'talbyte-water-type', $uri . '/' . $js_water, array(), $js_ver( $js_water ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'talbyte-touch-type', $uri . '/' . $js_touch_type, array(), $js_ver( $js_touch_type ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'talbyte-touch-motion', $uri . '/' . $js_touch, array(), $js_ver( $js_touch ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-main', $uri . '/' . $js_main, array(), $js_ver( $js_main ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-leaves', $uri . '/' . $js_leaves, array(), $js_ver( $js_leaves ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-scroll-fx', $uri . '/' . $js_fx, array(), $js_ver( $js_fx ), array( 'strategy' => 'defer', 'in_footer' => true ) );

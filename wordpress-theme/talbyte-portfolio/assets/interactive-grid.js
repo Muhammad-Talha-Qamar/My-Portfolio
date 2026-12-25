@@ -172,18 +172,43 @@
 
   if (reduceMotion || isLite) return;
 
+  function trackPointer(e) {
+    if (e.target && e.target.closest && e.target.closest(".footer")) {
+      pointerActive = false;
+      return;
+    }
+    targetX = e.clientX;
+    targetY = e.clientY;
+    pointerActive = true;
+    idleFrames = 0;
+    start();
+  }
+
+  function addRipple(e) {
+    if (e.target && e.target.closest && e.target.closest(".footer")) return;
+    ripples.push({
+      x: e.clientX,
+      y: e.clientY,
+      radius: 0,
+      maxRadius: Math.max(width, height) * 0.45,
+      opacity: 0.8,
+    });
+    start();
+  }
+
+  window.addEventListener("pointermove", trackPointer, { passive: true });
   window.addEventListener(
-    "mousemove",
+    "pointerdown",
     (e) => {
-      if (e.target && e.target.closest && e.target.closest(".footer")) {
-        pointerActive = false;
-        return;
-      }
-      targetX = e.clientX;
-      targetY = e.clientY;
-      pointerActive = true;
-      idleFrames = 0;
-      start();
+      trackPointer(e);
+      addRipple(e);
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "pointerup",
+    (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") pointerActive = false;
     },
     { passive: true }
   );
@@ -191,22 +216,6 @@
   document.addEventListener("mouseleave", () => {
     pointerActive = false;
   });
-
-  window.addEventListener(
-    "click",
-    (e) => {
-      if (e.target && e.target.closest && e.target.closest(".footer")) return;
-      ripples.push({
-        x: e.clientX,
-        y: e.clientY,
-        radius: 0,
-        maxRadius: Math.max(width, height) * 0.45,
-        opacity: 0.8,
-      });
-      start();
-    },
-    { passive: true }
-  );
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();

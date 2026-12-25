@@ -298,6 +298,7 @@
 
   function applyCoverflow({ dragging: isDrag = false } = {}) {
     const viewW = viewport.clientWidth || 1;
+    const tiny = window.innerWidth < 280;
     const sideX = Math.min(210, viewW * 0.34);
     const dragShift = isDrag ? pointerDelta * 0.55 : 0;
 
@@ -314,7 +315,7 @@
       let zIndex = 1;
 
       if (abs === 0) {
-        scale = 1.1;
+        scale = tiny ? 1 : 1.1;
         rot = isDrag ? (pointerDelta / viewW) * -18 : 0;
         z = 120;
         y = -6;
@@ -726,8 +727,12 @@
   viewport.addEventListener("pointerup", endDrag);
   viewport.addEventListener("pointercancel", endDrag);
 
-  root.addEventListener("pointerenter", () => stopAutoplay());
-  root.addEventListener("pointerleave", () => {
+  root.addEventListener("pointerenter", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    stopAutoplay();
+  });
+  root.addEventListener("pointerleave", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") return;
     if (!dragging) startAutoplay();
   });
 

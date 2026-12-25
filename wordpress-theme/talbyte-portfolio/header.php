@@ -17,7 +17,7 @@ $linkedin_url = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
 <html <?php language_attributes(); ?> data-mode="dark">
 <head>
   <meta charset="<?php bloginfo( 'charset' ); ?>" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" id="theme-color" />
   <?php
   $favicon_ver  = rawurlencode( TALBYTE_THEME_VERSION );
@@ -35,10 +35,12 @@ $linkedin_url = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
       var seenIntro = !forceLoader && sessionStorage.getItem("talbyte_loader_seen") === "1";
       var reduceMotion = mq("(prefers-reduced-motion: reduce)").matches;
       var saveData = !!(navigator.connection && (navigator.connection.saveData || /2g|slow-2g/i.test(navigator.connection.effectiveType || "")));
+      var cursorDevice = mq("(hover: hover) and (pointer: fine)").matches;
+      document.documentElement.classList.add(cursorDevice ? "has-cursor" : "is-touch");
+      document.documentElement.dataset.input = cursorDevice ? "cursor" : "touch";
       var lite =
         reduceMotion ||
-        mq("(max-width: 1100px), (update: slow)").matches ||
-        !mq("(pointer: fine)").matches ||
+        mq("(update: slow)").matches ||
         saveData ||
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ||
         (navigator.deviceMemory && navigator.deviceMemory < 4);
@@ -50,7 +52,8 @@ $linkedin_url = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
       }
     } catch (err) {
       document.documentElement.dataset.mode = "dark";
-      document.documentElement.classList.add("is-lite");
+      document.documentElement.classList.add("is-lite", "is-touch");
+      document.documentElement.dataset.input = "touch";
       document.documentElement.dataset.intro = "done";
     }
   </script>

@@ -284,13 +284,17 @@
 
     syncCount(scatter) {
       const lite = document.documentElement.classList.contains("is-lite");
+      const touch = document.documentElement.classList.contains("is-touch");
       const narrow = window.innerWidth < 768;
+      const tiny = window.innerWidth < 240;
       const target = Math.max(
         0,
         Math.floor(
-          lite || narrow
-            ? Math.min(this.options.count, 14)
-            : this.options.count
+          tiny
+            ? Math.min(this.options.count, 8)
+            : lite || touch || narrow
+              ? Math.min(this.options.count, 14)
+              : this.options.count
         )
       );
       const variants = this.sprites.length;
