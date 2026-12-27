@@ -12,14 +12,6 @@
     document.querySelector(".footer__brand")?.textContent?.trim() ||
     "TALHA Q.";
   const brand = brandRaw.replace(/[<>&"]/g, "").trim() || "TALHA Q.";
-  const dialScriptSrc =
-    document.querySelector('script[src*="scroll-dial"]')?.src ||
-    document.querySelector('script[src*="talbyte-portfolio/assets/"]')?.src ||
-    "";
-  const themeAssetBase = dialScriptSrc
-    ? dialScriptSrc.replace(/\/(?:dist\/)?[^/?#]+\.js(?:\?[^#]*)?(?:#.*)?$/, "/images/")
-    : document.querySelector(".navbar__logo img")?.src?.replace(/\/images\/[^/?#]+.*$/, "/images/") || "";
-  const markSrc = themeAssetBase ? `${themeAssetBase}tq-mark.png` : "";
   const rimLabel = `• ${brand} `.repeat(6).trim();
 
   const wrap = document.createElement("aside");
@@ -54,35 +46,18 @@
 
   const core = document.createElement("div");
   core.className = "scroll-dial__core";
-  if (markSrc) {
-    const img = document.createElement("img");
-    img.className = "scroll-dial__photo";
-    img.src = markSrc;
-    img.alt = "";
-    img.width = 56;
-    img.height = 56;
-    img.decoding = "async";
-    img.onerror = () => {
-      img.remove();
-      const fallback = document.createElement("span");
-      fallback.className = "scroll-dial__fallback";
-      fallback.setAttribute("aria-hidden", "true");
-      fallback.textContent = "TQ";
-      core.prepend(fallback);
-    };
-    core.appendChild(img);
-  } else {
-    const fallback = document.createElement("span");
-    fallback.className = "scroll-dial__fallback";
-    fallback.setAttribute("aria-hidden", "true");
-    fallback.textContent = "TQ";
-    core.appendChild(fallback);
-  }
+
+  const arrow = document.createElement("div");
+  arrow.className = "scroll-dial__arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.innerHTML =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>';
+
   const indexEl = document.createElement("span");
   indexEl.className = "scroll-dial__index";
   indexEl.setAttribute("aria-live", "polite");
-  indexEl.textContent = "01";
-  core.appendChild(indexEl);
+  indexEl.textContent = "1";
+  core.append(arrow, indexEl);
 
   const knob = document.createElement("div");
   knob.className = "scroll-dial__knob";
@@ -113,10 +88,6 @@
     return idx;
   }
 
-  function pad(n) {
-    return String(n).padStart(2, "0");
-  }
-
   function syncFromScroll() {
     const max = maxScroll();
     const progress = max > 0 ? window.scrollY / max : 0;
@@ -124,9 +95,11 @@
     ring.style.transform = `rotate(${rot.toFixed(2)}deg)`;
 
     active = sectionIndexFromScroll();
-    indexEl.textContent = pad(active + 1);
+    indexEl.textContent = String(active + 1);
     dial.dataset.section = sections[active]?.id || "";
-    wrap.classList.toggle("is-near-end", progress > 0.92);
+    const nearEnd = progress > 0.92;
+    wrap.classList.toggle("is-near-end", nearEnd);
+    arrow.classList.toggle("scroll-dial__arrow--up", nearEnd);
   }
 
   function scheduleSync() {
@@ -143,7 +116,7 @@
     const target = sections[next];
     if (!target) return;
     active = next;
-    indexEl.textContent = pad(active + 1);
+    indexEl.textContent = String(active + 1);
     target.scrollIntoView({ behavior: smooth && !lite ? "smooth" : "auto", block: "start" });
   }
 

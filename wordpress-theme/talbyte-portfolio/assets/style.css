@@ -3488,49 +3488,54 @@ html.is-lite [data-fx].fx-out-down {
 .scroll-dial__core {
   position: absolute;
   inset: 22%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 3px;
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #000;
+  background: #0a0a0a;
   box-shadow: inset 0 0 0 1px rgba(243, 107, 33, 0.2);
+  color: #fff;
 }
 
-.scroll-dial__photo {
+.scroll-dial__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: inherit;
+  flex: 0 0 auto;
+  transition: transform 0.35s var(--ease);
+}
+
+.scroll-dial__arrow svg {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
-  background: #000;
-  transform: scale(1.02);
 }
 
-.scroll-dial__fallback {
-  font-family: "Bebas Neue", sans-serif;
-  font-size: 1.35rem;
-  color: #fff;
-  letter-spacing: 0.06em;
+.scroll-dial__arrow--up {
+  transform: rotate(180deg);
 }
 
 .scroll-dial__index {
-  position: absolute;
-  right: 6%;
-  bottom: 6%;
+  position: static;
   z-index: 2;
-  min-width: 1.55rem;
-  padding: 0.12rem 0.28rem;
-  border-radius: 999px;
-  border: 1px solid rgba(243, 107, 33, 0.45);
-  background: rgba(0, 0, 0, 0.72);
+  margin-top: 1px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
   font-family: "Space Mono", ui-monospace, monospace;
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  line-height: 1.2;
+  line-height: 1;
   text-align: center;
-  backdrop-filter: blur(6px);
+  opacity: 0.92;
 }
 
 .scroll-dial__knob {
@@ -3559,9 +3564,17 @@ html.is-lite [data-fx].fx-out-down {
     bottom: max(0.9rem, env(safe-area-inset-bottom));
   }
 
+  .scroll-dial__core {
+    padding-top: 2px;
+  }
+
+  .scroll-dial__arrow {
+    width: 13px;
+    height: 13px;
+  }
+
   .scroll-dial__index {
-    font-size: 0.55rem;
-    min-width: 1.35rem;
+    font-size: 0.62rem;
   }
 
   .scroll-dial__text {
@@ -4385,10 +4398,19 @@ html.fx-active .projects,
     bottom: max(0.24rem, env(safe-area-inset-bottom));
   }
 
+  .scroll-dial__core {
+    inset: 18%;
+    padding-top: 0;
+  }
+
+  .scroll-dial__arrow {
+    width: 7px;
+    height: 7px;
+  }
+
   .scroll-dial__index {
-    font-size: 0.38rem;
-    min-width: 0.85rem;
-    padding: 0.06rem 0.16rem;
+    font-size: 0.34rem;
+    margin-top: 0;
   }
 
   .scroll-dial__text {
@@ -4440,6 +4462,19 @@ html.fx-active .projects,
   .scroll-dial-wrapper {
     width: 28px;
     height: 28px;
+  }
+
+  .scroll-dial__core {
+    inset: 16%;
+  }
+
+  .scroll-dial__arrow {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scroll-dial__index {
+    font-size: 0.3rem;
   }
 }
 
