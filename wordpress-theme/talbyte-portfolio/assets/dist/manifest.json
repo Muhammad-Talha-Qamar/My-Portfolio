@@ -1,9 +1,9 @@
 {
-  "builtAt": "2026-12-25T16:55:13.065Z",
+  "builtAt": "2026-12-27T07:30:08.423Z",
   "css": {
     "file": "dist/style.min.css",
-    "before": 91714,
-    "after": 72222
+    "before": 98567,
+    "after": 77675
   },
   "js": {
     "main": {
@@ -55,6 +55,11 @@
       "file": "dist/scroll-dial.min.js",
       "before": 6836,
       "after": 4694
+    },
+    "bench": {
+      "file": "dist/skills-bench.min.js",
+      "before": 16572,
+      "after": 13798
     }
   },
   "webp": [

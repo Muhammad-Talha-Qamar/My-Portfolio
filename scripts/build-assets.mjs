@@ -110,6 +110,10 @@ const dial = await minifyJs(
   path.join(themeAssets, 'scroll-dial.js'),
   path.join(dist, 'scroll-dial.min.js')
 );
+const bench = await minifyJs(
+  path.join(themeAssets, 'skills-bench.js'),
+  path.join(dist, 'skills-bench.min.js')
+);
 
 const images = [];
 for (const img of ['images/main.jpg']) {
@@ -152,6 +156,7 @@ const manifest = {
     touchType: { file: 'dist/hero-touch-type.min.js', ...touchType },
     touchMotion: { file: 'dist/touch-motion.min.js', ...touchMotion },
     dial: { file: 'dist/scroll-dial.min.js', ...dial },
+    bench: { file: 'dist/skills-bench.min.js', ...bench },
   },
   webp: images,
 };
@@ -169,6 +174,7 @@ console.log(`  WATER ${kb(water.before)} → ${kb(water.after)}`);
 console.log(`  TOUCHTYPE ${kb(touchType.before)} → ${kb(touchType.after)}`);
 console.log(`  TOUCH ${kb(touchMotion.before)} → ${kb(touchMotion.after)}`);
 console.log(`  DIAL ${kb(dial.before)} → ${kb(dial.after)}`);
+console.log(`  BENCH ${kb(bench.before)} → ${kb(bench.after)}`);
 for (const img of images) {
   console.log(`  WEBP ${img.srcRel} ${kb(img.before)} → ${img.destRel} ${kb(img.after)}`);
 }

@@ -679,3 +679,176 @@ function talbyte_default_project_by_title( $title ) {
 	}
 	return null;
 }
+
+/**
+ * Map a tech label to a skills-bench icon id.
+ *
+ * @param string $label Tech pill text.
+ * @return string
+ */
+function talbyte_bench_skill_id( $label ) {
+	$key = strtolower( trim( (string) $label ) );
+	$key = str_replace( array( '.', ' ' ), '', $key );
+	$map = array(
+		'html'        => 'html',
+		'html5'       => 'html',
+		'css'         => 'css',
+		'javascript'  => 'js',
+		'js'          => 'js',
+		'typescript'  => 'ts',
+		'ts'          => 'ts',
+		'php'         => 'php',
+		'nodejs'      => 'node',
+		'node'        => 'node',
+		'nextjs'      => 'next',
+		'next'        => 'next',
+		'react'       => 'react',
+		'wordpress'   => 'wordpress',
+		'supabase'    => 'supabase',
+		'postgresql'  => 'postgres',
+		'postgres'    => 'postgres',
+		'restapis'    => 'api',
+		'restapi'     => 'api',
+		'api'         => 'api',
+		'git'         => 'git',
+		'github'      => 'github',
+		'vscode'      => 'vscode',
+		'cursor'      => 'cursor',
+		'hostinger'   => 'hostinger',
+	);
+	return isset( $map[ $key ] ) ? $map[ $key ] : '';
+}
+
+/**
+ * Skill ids shown when a project is selected on the build bench.
+ *
+ * @param string $title Project title.
+ * @param string $tech  Comma-separated tech pills.
+ * @return array<int,string>
+ */
+function talbyte_bench_skills_for_project( $title, $tech ) {
+	$tools = array( 'git', 'github', 'vscode', 'cursor', 'hostinger' );
+	$front = array_merge( array( 'html', 'css', 'js' ), $tools );
+	$hay   = strtolower( (string) $title );
+
+	if ( false !== strpos( $hay, 'lifepilot' ) ) {
+		return array_merge( array( 'ts', 'next', 'react', 'node', 'supabase', 'postgres', 'api' ), $tools );
+	}
+	if ( false !== strpos( $hay, 'talbyte' ) ) {
+		return array_merge( array( 'html', 'css', 'js', 'php', 'wordpress' ), $tools );
+	}
+
+	$ids = array();
+	foreach ( preg_split( '/\s*,\s*/', (string) $tech ) as $label ) {
+		$id = talbyte_bench_skill_id( $label );
+		if ( $id && ! in_array( $id, $ids, true ) ) {
+			$ids[] = $id;
+		}
+	}
+	if ( empty( $ids ) || $ids === array( 'html', 'css', 'js' ) ) {
+		return $front;
+	}
+	foreach ( $tools as $tool ) {
+		if ( ! in_array( $tool, $ids, true ) ) {
+			$ids[] = $tool;
+		}
+	}
+	return $ids;
+}
+
+/**
+ * Projects rendered by the skills build bench.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function talbyte_bench_projects() {
+	$query = new WP_Query(
+		array(
+			'post_type'      => 'portfolio_project',
+			'posts_per_page' => -1,
+			'post_status'    => 'publish',
+			'orderby'        => array(
+				'menu_order' => 'ASC',
+				'date'       => 'ASC',
+			),
+		)
+	);
+
+	$rows = array();
+	if ( $query->have_posts() ) {
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			$pid   = get_the_ID();
+			$thumb = '';
+			if ( has_post_thumbnail( $pid ) ) {
+				$thumb = get_the_post_thumbnail_url( $pid, 'large' );
+			}
+			if ( ! $thumb ) {
+				$fallback = get_post_meta( $pid, '_talbyte_thumb', true );
+				$thumb    = $fallback ? talbyte_asset( $fallback ) : '';
+			}
+			$tech        = talbyte_project_meta( $pid, 'project_tech', '' );
+			$default_row = talbyte_default_project_by_title( get_the_title() );
+			if ( ! $tech && is_array( $default_row ) && ! empty( $default_row['tech'] ) ) {
+				$tech = $default_row['tech'];
+			}
+			if ( ! $thumb && is_array( $default_row ) && ! empty( $default_row['thumb'] ) ) {
+				$thumb = talbyte_asset( $default_row['thumb'] );
+			}
+			$rows[] = array(
+				'title'       => get_the_title(),
+				'tag'         => talbyte_project_meta( $pid, 'project_tag', '' ),
+				'description' => talbyte_project_meta( $pid, 'project_description', '' ),
+				'url'         => talbyte_project_meta( $pid, 'project_url', '#' ),
+				'thumb'       => $thumb,
+				'tech'        => $tech,
+			);
+		}
+		wp_reset_postdata();
+	}
+
+	if ( empty( $rows ) ) {
+		foreach ( talbyte_default_projects() as $project ) {
+			$rows[] = array(
+				'title'       => $project['title'],
+				'tag'         => $project['tag'],
+				'description' => $project['description'],
+				'url'         => $project['url'],
+				'thumb'       => talbyte_asset( $project['thumb'] ),
+				'tech'        => isset( $project['tech'] ) ? $project['tech'] : '',
+			);
+		}
+	}
+
+	$bench = array();
+	foreach ( $rows as $row ) {
+		$title = (string) $row['title'];
+		$url   = (string) $row['url'];
+		$item  = array(
+			'id'     => sanitize_title( $title ),
+			'name'   => strtoupper( $title ),
+			'tag'    => strtoupper( (string) $row['tag'] ),
+			'blurb'  => (string) $row['description'],
+			'url'    => $url ? $url : '#',
+			'image'  => (string) $row['thumb'],
+			'skills' => talbyte_bench_skills_for_project( $title, (string) $row['tech'] ),
+		);
+		if ( false !== stripos( $title, 'lifepilot' ) || false !== stripos( $url, 'lifepilot' ) ) {
+			$item['logo'] = talbyte_asset( 'images/skills/lifepilot-icon.svg' );
+			$item['aura'] = talbyte_asset( 'images/skills/lifepilot-aura.webp' );
+		}
+		$bench[] = $item;
+	}
+
+	$bench[] = array(
+		'id'     => 'talbyte',
+		'name'   => 'TALBYTE.COM',
+		'tag'    => 'WORDPRESS',
+		'blurb'  => 'This portfolio, running as a WordPress theme.',
+		'url'    => home_url( '/' ),
+		'image'  => talbyte_asset( 'images/main.jpg' ),
+		'skills' => talbyte_bench_skills_for_project( 'talbyte', '' ),
+	);
+
+	return $bench;
+}
