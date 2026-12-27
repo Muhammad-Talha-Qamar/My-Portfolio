@@ -48,7 +48,6 @@
     ".footer__socials",
     ".hero__role-badge",
     ".hero__word-ashith-wrap",
-    ".hero__word-mk-wrap",
     ".hero__stats-strip",
     ".hero__cta-row",
     ".hero__left-rail",

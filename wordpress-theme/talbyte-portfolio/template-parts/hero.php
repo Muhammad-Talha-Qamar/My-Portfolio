@@ -63,7 +63,7 @@ $stat_count       = count( $stats );
             <h1 class="hero__word-ashith"><?php echo esc_html( $line1 ); ?></h1>
           </div>
 
-          <div class="hero__word-mk-wrap" data-fx="rise" data-fx-out="drift" data-fx-delay="80">
+          <div class="hero__word-mk-wrap">
             <span class="hero__word-mk"><?php echo esc_html( $line2 ); ?><?php if ( $line2_has_period ) : ?><span class="hero__period">.</span><?php endif; ?></span>
             <div class="hero__role-tag">
               <span class="hero__role-tag-line" aria-hidden="true"></span>
