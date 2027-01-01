@@ -30,6 +30,10 @@
   const reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
+  const lite =
+    reduceMotion ||
+    document.documentElement.classList.contains("is-lite") ||
+    document.documentElement.classList.contains("is-touch");
   const timers = [];
   let raf = 0;
   let finished = false;
@@ -105,6 +109,11 @@
 
   function flip(tile, next, fast = false) {
     if (tile.busy || tile.cur === next) return false;
+    if (lite) {
+      paint(tile, next);
+      tile.cur = next;
+      return true;
+    }
     tile.busy = true;
     if (tile.top.firstElementChild) tile.top.firstElementChild.textContent = next;
     if (tile.f1.firstElementChild) tile.f1.firstElementChild.textContent = tile.cur;
@@ -192,7 +201,7 @@
   window.addEventListener("resize", fitBoard, { passive: true });
 
   const started = performance.now();
-  const duration = reduceMotion ? 500 : 1900;
+  const duration = lite ? 700 : 1900;
 
   const tick = (now) => {
     if (finished) return;

@@ -1,15 +1,15 @@
 {
-  "builtAt": "2026-12-27T08:04:25.540Z",
+  "builtAt": "2027-01-01T17:33:49.747Z",
   "css": {
     "file": "dist/style.min.css",
-    "before": 98900,
-    "after": 77898
+    "before": 101625,
+    "after": 80258
   },
   "js": {
     "main": {
       "file": "dist/main.min.js",
-      "before": 23408,
-      "after": 12000
+      "before": 23881,
+      "after": 12246
     },
     "aosInit": {
       "file": "dist/aos-init.min.js",
@@ -23,18 +23,18 @@
     },
     "intro": {
       "file": "dist/intro-loader.min.js",
-      "before": 7828,
-      "after": 4584
+      "before": 8067,
+      "after": 4727
     },
     "leaves": {
       "file": "dist/falling-leaves.min.js",
-      "before": 11743,
-      "after": 7164
+      "before": 12342,
+      "after": 7488
     },
     "grid": {
       "file": "dist/interactive-grid.min.js",
-      "before": 6200,
-      "after": 3223
+      "before": 6350,
+      "after": 3325
     },
     "water": {
       "file": "dist/hero-water-type.min.js",
@@ -43,18 +43,18 @@
     },
     "touchType": {
       "file": "dist/hero-touch-type.min.js",
-      "before": 3666,
-      "after": 2313
+      "before": 4000,
+      "after": 2516
     },
     "touchMotion": {
       "file": "dist/touch-motion.min.js",
-      "before": 3593,
-      "after": 2460
+      "before": 3680,
+      "after": 2525
     },
     "dial": {
       "file": "dist/scroll-dial.min.js",
-      "before": 6044,
-      "after": 4178
+      "before": 6138,
+      "after": 4248
     },
     "bench": {
       "file": "dist/skills-bench.min.js",

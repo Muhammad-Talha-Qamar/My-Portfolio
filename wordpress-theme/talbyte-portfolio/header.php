@@ -36,14 +36,20 @@ $linkedin_url = talbyte_option( 'linkedin_url', $d['linkedin_url'] );
       var reduceMotion = mq("(prefers-reduced-motion: reduce)").matches;
       var saveData = !!(navigator.connection && (navigator.connection.saveData || /2g|slow-2g/i.test(navigator.connection.effectiveType || "")));
       var cursorDevice = mq("(hover: hover) and (pointer: fine)").matches;
+      var touchDevice = !cursorDevice || mq("(pointer: coarse)").matches || mq("(hover: none)").matches;
       document.documentElement.classList.add(cursorDevice ? "has-cursor" : "is-touch");
-      document.documentElement.dataset.input = cursorDevice ? "cursor" : "touch";
+      if (touchDevice) document.documentElement.classList.add("is-touch");
+      document.documentElement.dataset.input = cursorDevice && !touchDevice ? "cursor" : "touch";
+      var cores = navigator.hardwareConcurrency || 0;
+      var memory = navigator.deviceMemory || 0;
       var lite =
         reduceMotion ||
+        touchDevice ||
+        mq("(max-width: 900px)").matches ||
         mq("(update: slow)").matches ||
         saveData ||
-        (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ||
-        (navigator.deviceMemory && navigator.deviceMemory < 4);
+        (cores > 0 && cores <= 4) ||
+        (memory > 0 && memory <= 4);
       if (lite) document.documentElement.classList.add("is-lite");
       if (seenIntro || ((reduceMotion || saveData) && !forceLoader)) {
         document.documentElement.dataset.intro = "done";

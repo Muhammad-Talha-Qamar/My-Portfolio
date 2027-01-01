@@ -2,7 +2,14 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduceMotion) return;
 
-  const SPRITE = 256;
+  const root = document.documentElement;
+  const cheap =
+    root.classList.contains("is-lite") ||
+    root.classList.contains("is-touch") ||
+    window.innerWidth < 768;
+  const SPRITE = cheap ? 96 : 256;
+  const FRAME_MS = cheap ? 42 : 16;
+  const MAX_DPR = cheap ? 1 : 2;
   const MAX_DT = 3;
   const COLORS = [
     "#f36b21",
@@ -86,7 +93,7 @@
     if (!ctx) return canvas;
 
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
+    ctx.imageSmoothingQuality = cheap ? "low" : "high";
     ctx.translate(SPRITE / 2, SPRITE / 2);
     ctx.scale(SPRITE * 0.47, SPRITE * 0.47);
 
@@ -225,8 +232,9 @@
       });
       if (this.ctx) {
         this.ctx.imageSmoothingEnabled = true;
-        this.ctx.imageSmoothingQuality = "high";
+        this.ctx.imageSmoothingQuality = cheap ? "low" : "high";
       }
+      this.lastDraw = 0;
       document.body.appendChild(this.canvas);
 
       this.onResize = () => this.resize();
@@ -269,7 +277,7 @@
     }
 
     resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
       this.width = window.innerWidth;
       this.height = window.innerHeight;
       this.canvas.width = Math.max(1, Math.round(this.width * dpr));
@@ -277,7 +285,7 @@
       if (this.ctx) {
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         this.ctx.imageSmoothingEnabled = true;
-        this.ctx.imageSmoothingQuality = "high";
+        this.ctx.imageSmoothingQuality = cheap ? "low" : "high";
       }
       this.syncCount(false);
     }
@@ -291,9 +299,9 @@
         0,
         Math.floor(
           tiny
-            ? Math.min(this.options.count, 8)
-            : lite || touch || narrow
-              ? Math.min(this.options.count, 14)
+            ? Math.min(this.options.count, 4)
+            : cheap || lite || touch || narrow
+              ? Math.min(this.options.count, 6)
               : this.options.count
         )
       );
@@ -306,20 +314,30 @@
       this.leaves.length = target;
     }
 
+    queueTick() {
+      if (cheap) {
+        this.frame = window.setTimeout(() => this.tick(performance.now()), FRAME_MS);
+        return;
+      }
+      this.frame = requestAnimationFrame((t) => this.tick(t));
+    }
+
     start() {
       if (this.running || this.prefersStill()) return;
       this.running = true;
       this.lastTime = 0;
-      this.frame = requestAnimationFrame((t) => this.tick(t));
+      this.queueTick();
     }
 
     stop() {
       this.running = false;
       cancelAnimationFrame(this.frame);
+      window.clearTimeout(this.frame);
     }
 
     tick(now) {
       if (!this.running) return;
+      this.lastDraw = now;
       const dt = this.lastTime
         ? Math.min((now - this.lastTime) / (1000 / 60), MAX_DT)
         : 1;
@@ -331,15 +349,15 @@
         stepLeaf(leaf, dt, motion, this.width, this.height, variants, Math.random);
       }
       this.draw();
-      this.frame = requestAnimationFrame((t) => this.tick(t));
+      this.queueTick();
     }
 
     draw() {
       const ctx = this.ctx;
       if (!ctx) return;
       ctx.clearRect(0, 0, this.width, this.height);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingEnabled = !cheap;
+      ctx.imageSmoothingQuality = cheap ? "low" : "high";
       ctx.globalAlpha = this.options.opacity ?? defaults.opacity;
 
       const maxSize = maxRange(this.motion.size);
@@ -349,11 +367,11 @@
         const size = lerpRange(this.motion.size, leaf.rSize) * leaf.depth;
         if (leaf.y < -maxSize || leaf.y > this.height + maxSize) continue;
 
-        const rock = 10 * Math.cos(leaf.swayPhase);
+        const rock = cheap ? 0 : 10 * Math.cos(leaf.swayPhase);
         ctx.save();
         ctx.translate(leaf.x, leaf.y);
         ctx.rotate(((leaf.rotation + rock) * Math.PI) / 180);
-        ctx.scale(Math.cos(leaf.flipPhase), 1);
+        if (!cheap) ctx.scale(Math.cos(leaf.flipPhase), 1);
         ctx.globalAlpha =
           (this.options.opacity ?? defaults.opacity) *
           (0.72 + leaf.depth * 0.28);
@@ -376,7 +394,7 @@
   function boot() {
     if (window.__talbyteLeaves) return;
     window.__talbyteLeaves = new FallingLeaves({
-      count: 26,
+      count: cheap ? 6 : 26,
       size: [28, 62],
       speed: [0.42, 1.15],
       wind: [-0.18, 0.68],

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TALBYTE_THEME_VERSION', '2.5.1' );
+define( 'TALBYTE_THEME_VERSION', '2.5.2' );
 
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/cpt-project.php';
@@ -88,8 +88,10 @@ function talbyte_enqueue_assets() {
 	};
 
 	wp_enqueue_script( 'talbyte-intro', $uri . '/' . $js_intro, array(), $js_ver( $js_intro ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-	wp_enqueue_script( 'talbyte-grid', $uri . '/' . $js_grid, array(), $js_ver( $js_grid ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-	wp_enqueue_script( 'talbyte-water-type', $uri . '/' . $js_water, array(), $js_ver( $js_water ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	if ( ! wp_is_mobile() ) {
+		wp_enqueue_script( 'talbyte-grid', $uri . '/' . $js_grid, array(), $js_ver( $js_grid ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_enqueue_script( 'talbyte-water-type', $uri . '/' . $js_water, array(), $js_ver( $js_water ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
 	wp_enqueue_script( 'talbyte-touch-type', $uri . '/' . $js_touch_type, array(), $js_ver( $js_touch_type ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-touch-motion', $uri . '/' . $js_touch, array(), $js_ver( $js_touch ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-main', $uri . '/' . $js_main, array(), $js_ver( $js_main ), array( 'strategy' => 'defer', 'in_footer' => true ) );
@@ -141,8 +143,6 @@ function talbyte_resource_hints() {
 	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : TALBYTE_THEME_VERSION;
 	$href     = get_template_directory_uri() . '/assets/' . $css . '?ver=' . rawurlencode( $css_ver );
 	$hero = talbyte_image_url( talbyte_option( 'hero_photo', null ), talbyte_defaults()['hero_photo'] );
-	echo '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />' . "\n";
-	echo '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />' . "\n";
 	echo '<link rel="preconnect" href="https://fonts.googleapis.com" />' . "\n";
 	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />' . "\n";
 	echo '<link rel="preload" href="' . esc_url( $href ) . '" as="style" />' . "\n";

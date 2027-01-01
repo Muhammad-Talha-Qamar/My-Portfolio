@@ -4913,3 +4913,110 @@ html.fx-active .projects,
     transform: translate(-50%, -50%);
   }
 }
+
+/* Phone / low-power path: same layout, cheaper paint and motion */
+html.is-touch,
+html.is-lite {
+  scroll-behavior: auto;
+}
+
+html.is-touch .interactive-grid-canvas,
+html.is-lite .interactive-grid-canvas {
+  display: none !important;
+}
+
+html.is-touch .navbar__container,
+html.is-touch .nav-inner,
+html.is-touch .navbar__nav,
+html.is-lite .navbar__container,
+html.is-lite .nav-inner,
+html.is-lite .navbar__nav,
+html.is-touch .hero__stats-strip,
+html.is-lite .hero__stats-strip,
+html.is-touch .hero__btn-work,
+html.is-lite .hero__btn-work,
+html.is-touch .hero__link-talk,
+html.is-lite .hero__link-talk,
+html.is-touch .project-card,
+html.is-lite .project-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html.is-touch .navbar__container,
+html.is-lite .navbar__container {
+  background: rgba(8, 8, 8, 0.94);
+}
+
+html.is-touch .navbar__nav,
+html.is-lite .navbar__nav {
+  background: rgba(12, 12, 12, 0.96);
+}
+
+html.is-touch .hero__stats-strip,
+html.is-lite .hero__stats-strip {
+  background: rgba(12, 12, 12, 0.92);
+}
+
+html.is-touch .project-card,
+html.is-lite .project-card {
+  background: #0c0c0c;
+}
+
+html.is-touch .hero__photo-img,
+html.is-lite .hero__photo-img,
+html.is-touch .hero__photo-card img,
+html.is-lite .hero__photo-card img {
+  filter: none;
+}
+
+html.is-touch .hero__photo-wrapper,
+html.is-lite .hero__photo-wrapper,
+html.is-touch .hero__word-ashith-wrap,
+html.is-lite .hero__word-ashith-wrap,
+html.is-touch .scroll-dial__ring,
+html.is-lite .scroll-dial__ring {
+  will-change: auto;
+}
+
+html.is-touch .projects-carousel.is-coverflow .projects-viewport,
+html.is-lite .projects-carousel.is-coverflow .projects-viewport {
+  perspective: 1100px;
+}
+
+html.is-touch .projects-carousel.is-coverflow .project-card,
+html.is-lite .projects-carousel.is-coverflow .project-card {
+  will-change: transform, opacity;
+  filter: none !important;
+  transform-style: flat;
+  transition:
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.28s ease,
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+html.is-touch .skills .bench__scan,
+html.is-lite .skills .bench__scan {
+  animation: none;
+  display: none;
+}
+
+html.is-touch .hero.is-touch-type .hero-letter.is-live:not(.is-tap),
+html.is-lite .hero.is-touch-type .hero-letter.is-live:not(.is-tap) {
+  animation: hero-letter-float 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.12s);
+}
+
+@keyframes hero-letter-float {
+  0%,
+  100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-touch .hero.is-touch-type .hero-letter.is-live:not(.is-tap),
+  html.is-lite .hero.is-touch-type .hero-letter.is-live:not(.is-tap) {
+    animation: none;
+  }
+}

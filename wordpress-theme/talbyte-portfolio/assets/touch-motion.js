@@ -4,6 +4,7 @@
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
+  const lite = root.classList.contains("is-lite") || reduceMotion;
   root.classList.add("is-touch");
   root.dataset.input = "touch";
 
@@ -40,7 +41,7 @@
   document.addEventListener("pointercancel", clearPressed, { passive: true });
 
   const photo = document.querySelector(".hero__photo-wrapper");
-  if (photo && window.DeviceOrientationEvent && !reduceMotion) {
+  if (photo && window.DeviceOrientationEvent && !lite) {
     window.addEventListener(
       "deviceorientation",
       (event) => {
@@ -67,8 +68,9 @@
     ),
   ];
 
-  if (reduceMotion || !("IntersectionObserver" in window)) {
+  if (lite || !("IntersectionObserver" in window)) {
     revealTargets.forEach((el) => el.classList.add("is-visible"));
+    root.classList.add("touch-js");
     return;
   }
 

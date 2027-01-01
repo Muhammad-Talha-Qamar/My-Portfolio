@@ -256,7 +256,11 @@
   let wheelAcc = 0;
   let wheelLockUntil = 0;
 
-  const STEP_MS = prefersReducedMotion ? 0 : 420;
+  const cheapCarousel =
+    document.documentElement.classList.contains("is-lite") ||
+    document.documentElement.classList.contains("is-touch") ||
+    window.innerWidth < 768;
+  const STEP_MS = prefersReducedMotion || cheapCarousel ? 280 : 420;
   const WHEEL_THRESHOLD = 48;
   const WHEEL_LOCK_MS = 520;
 
@@ -305,10 +309,11 @@
     cards.forEach((card, i) => {
       const o = wrapOffset(i);
       const abs = Math.abs(o);
+      const tilt = cheapCarousel ? 0.45 : 1;
       let x = o * sideX + dragShift;
       let y = 0;
       let scale = 0.72;
-      let rot = o < 0 ? 28 : o > 0 ? -28 : 0;
+      let rot = (o < 0 ? 28 : o > 0 ? -28 : 0) * tilt;
       let z = -140;
       let opacity = 0;
       let blur = 0;
@@ -323,7 +328,7 @@
         zIndex = 5;
       } else if (abs === 1) {
         scale = 0.76;
-        rot = o < 0 ? 34 : -34;
+        rot = (o < 0 ? 34 : -34) * tilt;
         y = 28;
         if (isDrag) {
           // Pull nearest side card toward center while dragging
@@ -341,20 +346,20 @@
           opacity = 0.5;
         }
         zIndex = 3;
-        blur = 0.4;
+        blur = cheapCarousel ? 0 : 0.4;
       } else if (abs === 2) {
         x = o * sideX * 1.15 + dragShift * 0.35;
         scale = 0.62;
-        rot = o < 0 ? 42 : -42;
+        rot = (o < 0 ? 42 : -42) * tilt;
         z = -240;
         y = 42;
         opacity = 0.34;
         zIndex = 2;
-        blur = 0.8;
+        blur = cheapCarousel ? 0 : 0.8;
       } else {
         x = o * sideX * 1.25;
         scale = 0.55;
-        rot = o < 0 ? 48 : -48;
+        rot = (o < 0 ? 48 : -48) * tilt;
         z = -300;
         y = 50;
         opacity = 0;
@@ -365,7 +370,7 @@
       if (promoting) {
         zIndex = 8;
         opacity = Math.max(opacity, 0.92);
-        blur = Math.min(blur, 0.2);
+        blur = cheapCarousel ? 0 : Math.min(blur, 0.2);
       }
 
       card.classList.toggle("is-center", abs === 0);
@@ -376,7 +381,7 @@
       card.tabIndex = abs === 0 ? 0 : -1;
       card.style.zIndex = String(zIndex);
       card.style.opacity = String(opacity);
-      card.style.filter = blur ? `blur(${blur}px)` : "none";
+      card.style.filter = !cheapCarousel && blur ? `blur(${blur}px)` : "none";
       card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), ${z}px) rotateY(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       /* Far cards stay clickable so the back stack can be brought forward */
       /*
@@ -674,6 +679,7 @@
     stopAutoplay();
   });
 
+  let dragRaf = 0;
   viewport.addEventListener("pointermove", (e) => {
     if (pointerId == null || e.pointerId !== pointerId) return;
     pointerDelta = e.clientX - pointerStartX;
@@ -686,7 +692,11 @@
       viewport.setPointerCapture?.(e.pointerId);
     }
     if (!dragging) return;
-    applyCoverflow({ dragging: true });
+    if (dragRaf) return;
+    dragRaf = requestAnimationFrame(() => {
+      dragRaf = 0;
+      applyCoverflow({ dragging: true });
+    });
   });
 
   function endDrag(e) {

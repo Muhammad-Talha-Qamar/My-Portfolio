@@ -8,6 +8,9 @@
   if (!hero || !line1 || !line2) return;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lite =
+    document.documentElement.classList.contains("is-lite") ||
+    document.documentElement.classList.contains("is-touch");
   const letters = [];
 
   function splitWord(el) {
@@ -53,9 +56,14 @@
   window.setTimeout(() => {
     waveReady = true;
     letters.forEach((letter) => letter.classList.add("is-live"));
+    if (!lite) return;
+    letters.forEach((letter, index) => {
+      letter.style.animationDelay = `${(index * 0.12).toFixed(2)}s`;
+    });
   }, 720);
 
   function wave(now) {
+    if (lite) return;
     if (waveReady) {
       const t = (now - waveStart) * 0.001;
       letters.forEach((letter, index) => {
@@ -67,7 +75,7 @@
     waveRaf = window.requestAnimationFrame(wave);
   }
 
-  waveRaf = window.requestAnimationFrame(wave);
+  if (!lite) waveRaf = window.requestAnimationFrame(wave);
 
   function pulseLetters(originX) {
     letters.forEach((letter) => {
@@ -107,6 +115,7 @@
   );
 
   document.addEventListener("visibilitychange", () => {
+    if (lite) return;
     if (document.hidden) {
       if (waveRaf) window.cancelAnimationFrame(waveRaf);
       waveRaf = 0;

@@ -6,7 +6,13 @@
   if (!ctx) return;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isLite = document.documentElement.classList.contains("is-lite");
+  const isLite =
+    document.documentElement.classList.contains("is-lite") ||
+    document.documentElement.classList.contains("is-touch");
+  if (reduceMotion || isLite) {
+    canvas.style.display = "none";
+    return;
+  }
   const CELL = 44;
   const CROSS = 5;
 

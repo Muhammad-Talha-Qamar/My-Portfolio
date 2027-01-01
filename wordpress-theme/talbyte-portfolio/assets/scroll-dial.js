@@ -1,6 +1,8 @@
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lite = document.documentElement.classList.contains("is-lite");
+  const lite =
+    document.documentElement.classList.contains("is-lite") ||
+    document.documentElement.classList.contains("is-touch");
   if (reduceMotion) return;
 
   const SECTION_SEL = "#home, #about, #skills, #projects, #services, #contact";
@@ -91,8 +93,10 @@
   function syncFromScroll() {
     const max = maxScroll();
     const progress = max > 0 ? window.scrollY / max : 0;
-    const rot = progress * 360;
-    ring.style.transform = `rotate(${rot.toFixed(2)}deg)`;
+    if (!lite) {
+      const rot = progress * 360;
+      ring.style.transform = `rotate(${rot.toFixed(2)}deg)`;
+    }
 
     active = sectionIndexFromScroll();
     indexEl.textContent = String(active + 1);
