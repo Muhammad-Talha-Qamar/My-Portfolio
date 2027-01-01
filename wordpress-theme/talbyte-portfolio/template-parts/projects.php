@@ -111,7 +111,7 @@ $total = count( $projects );
               </div>
               <?php if ( ! empty( $project['thumb'] ) ) : ?>
               <a class="project-card__media" href="<?php echo esc_url( $project['url'] ); ?>" target="_blank" rel="noreferrer noopener" tabindex="-1" aria-hidden="true">
-                <img src="<?php echo esc_url( $project['thumb'] ); ?>" alt="" width="720" height="450" decoding="async" <?php echo $i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'; ?> />
+                <img src="<?php echo esc_url( $project['thumb'] ); ?>" alt="" width="720" height="450" decoding="async" loading="eager" <?php echo 0 === (int) $i ? 'fetchpriority="high"' : 'fetchpriority="low"'; ?> />
               </a>
               <?php endif; ?>
               <div class="project-card__body">

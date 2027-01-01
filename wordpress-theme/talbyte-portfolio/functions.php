@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TALBYTE_THEME_VERSION', '2.5.2' );
+define( 'TALBYTE_THEME_VERSION', '2.5.3' );
 
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/cpt-project.php';
@@ -149,6 +149,17 @@ function talbyte_resource_hints() {
 	if ( $hero ) {
 		$type = str_ends_with( strtolower( wp_parse_url( $hero, PHP_URL_PATH ) ?: '' ), '.webp' ) ? 'image/webp' : 'image/jpeg';
 		echo '<link rel="preload" href="' . esc_url( $hero ) . '" as="image" type="' . esc_attr( $type ) . '" fetchpriority="high" />' . "\n";
+	}
+
+	if ( ! is_front_page() ) {
+		return;
+	}
+
+	foreach ( talbyte_portfolio_image_urls() as $url ) {
+		if ( $hero && $url === $hero ) {
+			continue;
+		}
+		echo '<link rel="preload" href="' . esc_url( $url ) . '" as="image" type="' . esc_attr( talbyte_image_mime( $url ) ) . '" />' . "\n";
 	}
 }
 

@@ -5,7 +5,8 @@
   "description": "Asset build for the Talbyte WordPress theme",
   "scripts": {
     "build": "node scripts/build-assets.mjs",
-    "build:theme": "npm run build"
+    "build:theme": "npm run build",
+    "pack": "npm run build && node scripts/pack-theme.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

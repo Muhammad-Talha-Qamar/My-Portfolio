@@ -235,6 +235,16 @@
   const cards = [...(track?.querySelectorAll(":scope > .project-card") || [])];
   if (!track || !viewport || cards.length === 0) return;
 
+  cards.forEach((card) => {
+    const img = card.querySelector(".project-card__media img");
+    if (!img) return;
+    img.loading = "eager";
+    img.decoding = "async";
+    if (img.decode) {
+      img.decode().catch(() => {});
+    }
+  });
+
   const AUTOPLAY_MS = 2000;
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"

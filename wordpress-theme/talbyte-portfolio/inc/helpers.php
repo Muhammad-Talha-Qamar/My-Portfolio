@@ -852,3 +852,40 @@ function talbyte_bench_projects() {
 
 	return $bench;
 }
+
+/**
+ * Unique image URLs used by project cards and the skills bench.
+ *
+ * @return string[]
+ */
+function talbyte_portfolio_image_urls() {
+	$urls = array();
+	foreach ( talbyte_bench_projects() as $project ) {
+		foreach ( array( 'image', 'logo', 'aura' ) as $key ) {
+			if ( ! empty( $project[ $key ] ) ) {
+				$urls[] = (string) $project[ $key ];
+			}
+		}
+	}
+	return array_values( array_unique( $urls ) );
+}
+
+/**
+ * MIME type for a theme image URL.
+ *
+ * @param string $url Image URL.
+ * @return string
+ */
+function talbyte_image_mime( $url ) {
+	$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	if ( str_ends_with( $path, '.webp' ) ) {
+		return 'image/webp';
+	}
+	if ( str_ends_with( $path, '.svg' ) ) {
+		return 'image/svg+xml';
+	}
+	if ( str_ends_with( $path, '.png' ) ) {
+		return 'image/png';
+	}
+	return 'image/jpeg';
+}

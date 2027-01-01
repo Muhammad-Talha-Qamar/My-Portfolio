@@ -27,7 +27,7 @@ $title = talbyte_option( 'skills_title', $d['skills_title'] );
             <div class="bench__scan" aria-hidden="true"></div>
             <svg class="bench__wires" id="wires" aria-hidden="true"></svg>
             <figure class="bench__screen">
-              <img id="shot" alt="" />
+              <img id="shot" alt="" width="720" height="450" decoding="async" />
               <div class="bench__logo" id="logoPanel" hidden>
                 <img id="logoMark" alt="" />
               </div>
@@ -47,5 +47,18 @@ $title = talbyte_option( 'skills_title', $d['skills_title'] );
             <li data-step="ship"><span>03</span> SHIP</li>
           </ol>
         </div>
+      </div>
+      <div class="bench-preload" hidden aria-hidden="true">
+        <?php foreach ( talbyte_bench_projects() as $bench_project ) : ?>
+          <?php if ( ! empty( $bench_project['image'] ) ) : ?>
+        <img src="<?php echo esc_url( $bench_project['image'] ); ?>" alt="" width="720" height="450" decoding="async" loading="eager" />
+          <?php endif; ?>
+          <?php if ( ! empty( $bench_project['logo'] ) ) : ?>
+        <img src="<?php echo esc_url( $bench_project['logo'] ); ?>" alt="" width="150" height="150" decoding="async" loading="eager" />
+          <?php endif; ?>
+          <?php if ( ! empty( $bench_project['aura'] ) ) : ?>
+        <img src="<?php echo esc_url( $bench_project['aura'] ); ?>" alt="" width="720" height="450" decoding="async" loading="eager" />
+          <?php endif; ?>
+        <?php endforeach; ?>
       </div>
     </section>

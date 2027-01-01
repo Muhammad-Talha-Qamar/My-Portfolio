@@ -62,6 +62,23 @@
     return;
   }
 
+  const imageCache = new Map();
+
+  function preloadImage(url) {
+    if (!url || imageCache.has(url)) return imageCache.get(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    imageCache.set(url, img);
+    return img;
+  }
+
+  PROJECTS.forEach((project) => {
+    preloadImage(project.image);
+    preloadImage(project.logo);
+    preloadImage(project.aura);
+  });
+
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let activeId = PROJECTS[0].id;
   let pipelineTimer = 0;
@@ -156,7 +173,8 @@
       logoPanel.style.removeProperty("--logo-bg");
       logoMark.removeAttribute("src");
       logoMark.alt = "";
-      shot.src = project.image;
+      const cached = preloadImage(project.image);
+      shot.src = cached && cached.src ? cached.src : project.image;
       shot.alt = project.name + " preview";
     }
 

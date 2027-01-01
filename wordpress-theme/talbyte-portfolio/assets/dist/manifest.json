@@ -1,15 +1,15 @@
 {
-  "builtAt": "2027-01-01T17:33:49.747Z",
+  "builtAt": "2027-01-01T17:59:37.928Z",
   "css": {
     "file": "dist/style.min.css",
-    "before": 101625,
-    "after": 80258
+    "before": 101739,
+    "after": 80347
   },
   "js": {
     "main": {
       "file": "dist/main.min.js",
-      "before": 23881,
-      "after": 12246
+      "before": 24121,
+      "after": 12391
     },
     "aosInit": {
       "file": "dist/aos-init.min.js",
@@ -58,8 +58,8 @@
     },
     "bench": {
       "file": "dist/skills-bench.min.js",
-      "before": 16572,
-      "after": 13798
+      "before": 17052,
+      "after": 14010
     }
   },
   "webp": [
