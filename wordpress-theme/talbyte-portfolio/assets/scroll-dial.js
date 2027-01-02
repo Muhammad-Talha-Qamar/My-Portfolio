@@ -76,6 +76,8 @@
   let dragStartScroll = 0;
   let moved = false;
   let raf = 0;
+  let lastY = window.scrollY;
+  let goingUp = false;
 
   function maxScroll() {
     return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -91,8 +93,14 @@
   }
 
   function syncFromScroll() {
+    const y = window.scrollY;
+    const delta = y - lastY;
+    if (delta > 1.5) goingUp = false;
+    else if (delta < -1.5) goingUp = true;
+    lastY = y;
+
     const max = maxScroll();
-    const progress = max > 0 ? window.scrollY / max : 0;
+    const progress = max > 0 ? y / max : 0;
     if (!lite) {
       const rot = progress * 360;
       ring.style.transform = `rotate(${rot.toFixed(2)}deg)`;
@@ -101,9 +109,8 @@
     active = sectionIndexFromScroll();
     indexEl.textContent = String(active + 1);
     dial.dataset.section = sections[active]?.id || "";
-    const nearEnd = progress > 0.92;
-    wrap.classList.toggle("is-near-end", nearEnd);
-    arrow.classList.toggle("scroll-dial__arrow--up", nearEnd);
+    wrap.classList.toggle("is-near-end", progress > 0.92);
+    arrow.classList.toggle("scroll-dial__arrow--up", goingUp);
   }
 
   function scheduleSync() {

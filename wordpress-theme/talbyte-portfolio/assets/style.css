@@ -3517,7 +3517,7 @@ html.is-lite [data-fx].fx-out-down {
   height: 16px;
   color: inherit;
   flex: 0 0 auto;
-  transition: transform 0.35s var(--ease);
+  transition: transform 0.22s var(--ease);
 }
 
 .scroll-dial__arrow svg {

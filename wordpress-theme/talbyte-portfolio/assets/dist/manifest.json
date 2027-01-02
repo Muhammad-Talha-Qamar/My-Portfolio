@@ -1,5 +1,5 @@
 {
-  "builtAt": "2027-01-02T04:58:13.986Z",
+  "builtAt": "2027-01-02T05:10:38.746Z",
   "css": {
     "file": "dist/style.min.css",
     "before": 102328,
@@ -53,8 +53,8 @@
     },
     "dial": {
       "file": "dist/scroll-dial.min.js",
-      "before": 6138,
-      "after": 4248
+      "before": 6305,
+      "after": 4306
     },
     "bench": {
       "file": "dist/skills-bench.min.js",
