@@ -18,7 +18,7 @@ $icons = array( 'code', 'layout', 'joystick', 'palette' );
     <section class="services site-section" id="services" aria-label="Services section">
       <div class="services__header">
         <span class="services__section-num" data-fx="drop" data-fx-out="rise">04</span>
-        <h2 class="services__title" data-fx="clip" data-fx-out="stretch" data-fx-delay="60"><?php echo esc_html( $title ); ?></h2>
+        <h2 class="services__title" data-heading-type data-fx="clip" data-fx-out="stretch" data-fx-delay="60"><?php echo esc_html( $title ); ?></h2>
       </div>
 
       <div class="services__grid">

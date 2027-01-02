@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TALBYTE_THEME_VERSION', '2.5.3' );
+define( 'TALBYTE_THEME_VERSION', '2.5.4' );
 
 require_once get_template_directory() . '/inc/helpers.php';
 require_once get_template_directory() . '/inc/cpt-project.php';
@@ -68,6 +68,7 @@ function talbyte_enqueue_assets() {
 	$js_fx     = talbyte_asset_file( 'scroll-fx.js', 'dist/scroll-fx.min.js' );
 	$js_dial   = talbyte_asset_file( 'scroll-dial.js', 'dist/scroll-dial.min.js' );
 	$js_bench  = talbyte_asset_file( 'skills-bench.js', 'dist/skills-bench.min.js' );
+	$js_heads  = talbyte_asset_file( 'heading-type.js', 'dist/heading-type.min.js' );
 
 	// Bust browser/CDN CSS cache whenever the built file changes.
 	$css_path = get_template_directory() . '/assets/' . $css;
@@ -99,6 +100,7 @@ function talbyte_enqueue_assets() {
 	wp_enqueue_script( 'talbyte-scroll-fx', $uri . '/' . $js_fx, array(), $js_ver( $js_fx ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-scroll-dial', $uri . '/' . $js_dial, array(), $js_ver( $js_dial ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_enqueue_script( 'talbyte-skills-bench', $uri . '/' . $js_bench, array(), $js_ver( $js_bench ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_enqueue_script( 'talbyte-heading-type', $uri . '/' . $js_heads, array(), $js_ver( $js_heads ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 
 	$d     = talbyte_defaults();
 	$email = talbyte_option( 'email', $d['email'] );

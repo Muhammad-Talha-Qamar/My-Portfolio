@@ -114,6 +114,10 @@ const bench = await minifyJs(
   path.join(themeAssets, 'skills-bench.js'),
   path.join(dist, 'skills-bench.min.js')
 );
+const headingType = await minifyJs(
+  path.join(themeAssets, 'heading-type.js'),
+  path.join(dist, 'heading-type.min.js')
+);
 
 const images = [];
 for (const img of ['images/main.jpg']) {
@@ -157,6 +161,7 @@ const manifest = {
     touchMotion: { file: 'dist/touch-motion.min.js', ...touchMotion },
     dial: { file: 'dist/scroll-dial.min.js', ...dial },
     bench: { file: 'dist/skills-bench.min.js', ...bench },
+    headingType: { file: 'dist/heading-type.min.js', ...headingType },
   },
   webp: images,
 };
@@ -175,6 +180,7 @@ console.log(`  TOUCHTYPE ${kb(touchType.before)} → ${kb(touchType.after)}`);
 console.log(`  TOUCH ${kb(touchMotion.before)} → ${kb(touchMotion.after)}`);
 console.log(`  DIAL ${kb(dial.before)} → ${kb(dial.after)}`);
 console.log(`  BENCH ${kb(bench.before)} → ${kb(bench.after)}`);
+console.log(`  HEADS ${kb(headingType.before)} → ${kb(headingType.after)}`);
 for (const img of images) {
   console.log(`  WEBP ${img.srcRel} ${kb(img.before)} → ${img.destRel} ${kb(img.after)}`);
 }

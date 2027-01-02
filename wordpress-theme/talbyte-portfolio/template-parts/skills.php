@@ -15,7 +15,7 @@ $title = talbyte_option( 'skills_title', $d['skills_title'] );
         <div class="skills__header">
           <div class="skills__header-left">
             <span class="skills__section-num" data-fx="drop" data-fx-out="rise">02</span>
-            <h2 class="skills__title" data-fx="clip" data-fx-out="spin"><?php echo esc_html( $title ); ?></h2>
+            <h2 class="skills__title" data-heading-type data-fx="clip" data-fx-out="spin"><?php echo esc_html( $title ); ?></h2>
           </div>
           <p class="skills__lead">Skills are not a list here. Choose a shipped product and watch the exact stack lock into it.</p>
         </div>

@@ -25,7 +25,7 @@ $submit         = talbyte_option( 'form_submit', $d['form_submit'] );
         <div class="contact__left">
           <div class="contact__head">
             <span class="contact__section-num" data-fx="drop" data-fx-out="rise">05</span>
-            <h2 class="contact__title" data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="50"><?php echo esc_html( $title ); ?></h2>
+            <h2 class="contact__title" data-heading-type data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="50"><?php echo esc_html( $title ); ?></h2>
             <p class="contact__desc" data-fx="rise" data-fx-out="drift" data-fx-delay="110"><?php echo esc_html( $lead ); ?></p>
           </div>
 

@@ -128,11 +128,18 @@
 
   let i = 0;
   window.setInterval(() => {
+    if (slot.closest(".is-heading-busy")) return;
     i = (i + 1) % words.length;
     slot.style.opacity = "0";
     slot.style.transform = "translateY(8px)";
     window.setTimeout(() => {
-      slot.textContent = words[i];
+      if (slot.closest(".is-heading-busy")) {
+        slot.style.opacity = "1";
+        slot.style.transform = "translateY(0)";
+        return;
+      }
+      if (slot.firstChild && slot.firstChild.nodeType === 3) slot.firstChild.nodeValue = words[i];
+      else slot.textContent = words[i];
       slot.style.opacity = "1";
       slot.style.transform = "translateY(0)";
     }, 180);

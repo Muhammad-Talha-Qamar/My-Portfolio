@@ -82,7 +82,7 @@ $total = count( $projects );
       <div class="projects__header">
         <div class="projects__header-left">
           <span class="projects__meta-label" data-fx="slide-right" data-fx-out="slide-left">03 BUILD LOG</span>
-          <h2 class="projects__title" data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="50"><?php echo esc_html( $title ); ?></h2>
+          <h2 class="projects__title" data-heading-type data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="50"><?php echo esc_html( $title ); ?></h2>
           <p class="projects__subtitle" data-fx="rise" data-fx-out="drift" data-fx-delay="110"><?php echo talbyte_title_html( $lead, $lead_hl, 'hl' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
         </div>
         <div class="projects__controls" data-fx="slide-left" data-fx-out="slide-right" data-fx-delay="80">

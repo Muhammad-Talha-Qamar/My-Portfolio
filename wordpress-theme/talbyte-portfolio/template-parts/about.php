@@ -33,7 +33,7 @@ if ( ! is_array( $facts ) || empty( $facts ) ) {
               <span class="about__tag-label"><?php echo esc_html( $tag ); ?></span>
               <span class="about__tag-slash" aria-hidden="true">/</span>
             </div>
-            <h2 class="about__headline" data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="60">
+            <h2 class="about__headline" data-heading-type data-fx="clip" data-fx-out="zoom-blur" data-fx-delay="60">
               <?php echo esc_html( $headline ); ?>
               <span class="about__line about__line--slot">
                 <span class="about__slot" data-about-slot data-words="<?php echo esc_attr( implode( ',', $slot_words ) ); ?>"><?php echo esc_html( $slot_words[0] ); ?></span>.

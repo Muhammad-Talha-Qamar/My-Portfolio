@@ -5028,3 +5028,36 @@ html.is-lite .hero.is-touch-type .hero-letter.is-live:not(.is-tap) {
     animation: none;
   }
 }
+
+.is-heading-type {
+  position: relative;
+}
+
+.is-heading-type.is-heading-busy::after {
+  content: none;
+}
+
+.heading-type__caret {
+  display: none;
+  width: 0.08em;
+  height: 0.78em;
+  margin-left: 0.08em;
+  background: currentColor;
+  vertical-align: -0.06em;
+}
+
+.is-heading-type.is-heading-busy .heading-type__caret {
+  display: inline-block;
+  animation: heading-type-caret 0.9s steps(1, end) infinite;
+}
+
+@keyframes heading-type-caret {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading-type__caret {
+    display: none !important;
+    animation: none;
+  }
+}
